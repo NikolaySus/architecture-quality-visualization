@@ -2,6 +2,7 @@
   "amr": {
     "age": "core:age",
     "beneficiary": "core:beneficiary",
+    "cause": "core:cause",
     "degree": "core:degree",
     "duration": "core:duration",
     "frequency": "core:frequency",
@@ -9,6 +10,7 @@
     "location": "core:location",
     "manner": "core:manner",
     "name": "core:name",
+    "path": "core:path",
     "poss": "core:possessor",
     "purpose": "core:purpose",
     "time": "core:time",
@@ -18,6 +20,7 @@
     "Age": "age",
     "Agent": "agent",
     "Beneficiary": "beneficiary",
+    "Cause": "cause",
     "Degree": "degree",
     "Duration": "duration",
     "Frequency": "frequency",
@@ -28,9 +31,12 @@
     "Manner": "manner",
     "MomentOfTime": "time",
     "Name": "name",
+    "Path": "path",
     "PeriodOfTime": "time",
     "Possessor": "possessor",
     "Purpose": "purpose",
+    "Result": "result",
+    "Stimulus": "stimulus",
     "Time": "time",
     "Topic": "topic",
     "TopicOfSpeech": "topic",
@@ -694,8 +700,8 @@
     },
     "hasCause": {
       "inverse": false,
-      "predicate": "soc:cause",
-      "role": null
+      "predicate": "core:cause",
+      "role": "Cause"
     },
     "hasChief": {
       "inverse": false,
@@ -824,8 +830,8 @@
     },
     "hasResult": {
       "inverse": false,
-      "predicate": "soc:result",
-      "role": null
+      "predicate": "core:result",
+      "role": "Result"
     },
     "hasRole": {
       "inverse": false,
@@ -849,8 +855,8 @@
     },
     "hasStimulus": {
       "inverse": false,
-      "predicate": "soc:stimulus",
-      "role": null
+      "predicate": "core:stimulus",
+      "role": "Stimulus"
     },
     "hasSubEvent": {
       "inverse": false,
@@ -879,8 +885,8 @@
     },
     "hasTrajectory": {
       "inverse": false,
-      "predicate": "soc:trajectory",
-      "role": null
+      "predicate": "core:path",
+      "role": "Path"
     },
     "hasTruthValue": {
       "inverse": false,
@@ -939,8 +945,8 @@
     },
     "isCauseOf": {
       "inverse": true,
-      "predicate": "soc:cause",
-      "role": null
+      "predicate": "core:cause",
+      "role": "Cause"
     },
     "isChiefOf": {
       "inverse": true,
@@ -1074,8 +1080,8 @@
     },
     "isResultOf": {
       "inverse": true,
-      "predicate": "soc:result",
-      "role": null
+      "predicate": "core:result",
+      "role": "Result"
     },
     "isRoleOf": {
       "inverse": true,
@@ -1099,8 +1105,8 @@
     },
     "isStimulusOf": {
       "inverse": true,
-      "predicate": "soc:stimulus",
-      "role": null
+      "predicate": "core:stimulus",
+      "role": "Stimulus"
     },
     "isSubEventOf": {
       "inverse": true,
@@ -1129,8 +1135,8 @@
     },
     "isTrajectoryOf": {
       "inverse": true,
-      "predicate": "soc:trajectory",
-      "role": null
+      "predicate": "core:path",
+      "role": "Path"
     },
     "isTruthValueOf": {
       "inverse": true,
@@ -1148,5 +1154,5 @@
       "role": null
     }
   },
-  "version": "semantic-unification-v2"
+  "version": "semantic-unification-v3"
 }

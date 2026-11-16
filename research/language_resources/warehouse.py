@@ -13,7 +13,7 @@ from .storage import CATALOG, MODULE, atomic_json, digest_file, json_text, utc_n
 
 
 SCHEMA_VERSION = 2
-RULE_VERSION = "explicit-lexical-and-words-v6"
+RULE_VERSION = "explicit-lexical-and-words-v7"
 COMPONENT_RULE = "published-lemma-components-v1"
 SCHEMA = """
 PRAGMA journal_mode=DELETE;

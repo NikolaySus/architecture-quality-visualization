@@ -1,6 +1,7 @@
 """Semantic replacements preserve original assertions, context and repeatability."""
 
 import json
+import sqlite3
 
 import pytest
 
@@ -276,6 +277,114 @@ def test_nested_graph_and_metaphor_provenance(tmp_path, monkeypatch, projection)
     assert repeated["fingerprints"] == generation["fingerprints"]
     assert rebuild(workspace)["skipped"]
     assert inventory(workspace.snapshot("framebank")[0] / "payload") == snapshot_before
+
+
+@pytest.mark.parametrize("projection", ["role_assignment_and_slot_edges", "role_assignment_only"])
+def test_cause_result_stimulus_and_path_share_core_with_exact_origins(tmp_path, monkeypatch, projection):
+    sources = make_sources(tmp_path / "inputs")
+    selected = [("Cause", "Cause", "cause"), ("Result", "Result", "result"),
+                ("Stimulus", "Stimulus", "stimulus"), ("Trajectory", "Path", "path")]
+    edges = []
+    for published, role, predicate in selected:
+        edges.extend([
+            f'<g class="edge" id="has{published}"><title>event-&gt;participant</title><text>has{published}</text></g>',
+            f'<g class="edge" id="is{published}Of"><title>participant-&gt;event</title><text>is{published}Of</text></g>',
+        ])
+    write(sources["semontocor"] / "example.svg",
+          '<svg xmlns="http://www.w3.org/2000/svg"><g class="graph"><text>Ситуация.</text>'
+          '<g class="node"><title>event</title><text>Event #1</text></g>'
+          '<g class="node"><title>participant</title><text>Thing #2</text></g>' +
+          "".join(edges) + '</g></svg>')
+    labels = ["причина", "результат", "стимул", "траектория", "причина - результат метаф.",
+              "причина / стимул", "каузатор", "причина фоновой ситуации"]
+    write(sources["framebank"] / "framebank_dict_cx_items.txt", "ConstrIndex\tPlace\tRole\n" +
+          "".join(f"1\t{position}\t{label}\n" for position, label in enumerate(labels, 1)))
+    path = sources["amr"] / "massive_amr.jsonl"
+    amr = json.loads(path.read_text(encoding="utf-8"))
+    amr["raw_amr"] = "(c / cause-01 :ARG0 (b / boy) :ARG1 (r / run-02 :path (p / path) :cause (s / storm) :time (u / amr-unknown)))"
+    write(path, json.dumps(amr, ensure_ascii=False) + "\n")
+    with sqlite3.connect(sources["ruwordnet"] / "ruwordnet-2021.db") as native:
+        native.executescript("""
+          CREATE TABLE cause_relation(cause_id TEXT REFERENCES synset(id),effect_id TEXT REFERENCES synset(id));
+          INSERT INTO cause_relation VALUES('organ','language');
+        """)
+    workspace = Workspace(tmp_path / "work")
+    for source, directory in sources.items():
+        pipeline.import_local(workspace, source, directory, complete=True)
+    before = {source: inventory(workspace.snapshot(source)[0] / "payload") for source in CATALOG}
+    rules = normalization.load_rules()
+    rules["framebank_projection"] = projection
+    monkeypatch.setattr(normalization, "load_rules", lambda: rules)
+    generation = rebuild(workspace)
+    with queries.connect(workspace.database()) as connection:
+        for published, role, predicate in selected:
+            rows = connection.execute("""
+              SELECT f.*,s.label AS subject_label,o.label AS object_label FROM fact_relation f
+              JOIN entity s ON s.id=f.subject_id JOIN entity o ON o.id=f.object_id
+              WHERE f.source='semontocor' AND f.predicate=? ORDER BY f.id
+            """, ("core:" + predicate,)).fetchall()
+            assert len(rows) == 2 and rows[0]["id"] != rows[1]["id"]
+            assert {(row["subject_label"], row["object_label"]) for row in rows} == {("Event #1", "Thing #2")}
+            for row in rows:
+                metadata = json.loads(row["attributes"])["normalization"]
+                assert metadata["role"] == role and metadata["level"] == "text_graph"
+                original = connection.execute("""
+                  SELECT s.* FROM relation_origin o JOIN source_relation s ON s.id=o.source_relation_id
+                  WHERE o.relation_id=?
+                """, (row["id"],)).fetchall()
+                assert len(original) == 1
+                assert original[0]["id"] == metadata["original_id"]
+                assert original[0]["predicate"] == metadata["original_predicate"]
+                assert original[0]["subject_id"] == metadata["communicative_anchor"]
+                assert original[0]["file"] == row["file"] and original[0]["record"] == row["record"]
+                assert json.loads(original[0]["attributes"])["raw"] == json.loads(row["attributes"])["raw"]
+                assert metadata["inverted"] == (original[0]["predicate"] == "semontocor:is" + published + "Of")
+            assert not connection.execute("SELECT 1 FROM fact_relation WHERE predicate=?",
+                                          ("soc:" + published.lower(),)).fetchone()
+            term = connection.execute("SELECT attributes FROM entity WHERE namespace='semantic:roles' AND local_id=?",
+                                      (role,)).fetchone()
+            assert json.loads(term[0])["core_predicate"] == "core:" + predicate
+        projected = connection.execute("""
+          SELECT f.*,o.attributes AS slot_attributes FROM fact_relation f
+          JOIN entity o ON o.id=f.object_id WHERE f.source='framebank'
+          AND f.predicate IN ('core:cause','core:result','core:stimulus','core:path')
+        """).fetchall()
+        assert len(projected) == (6 if projection == "role_assignment_and_slot_edges" else 0)
+        for row in projected:
+            metadata = json.loads(row["attributes"])["normalization"]
+            assert metadata["level"] == "construction_schema" and metadata["context_id"] == row["subject_id"]
+            inputs = connection.execute("""
+              SELECT s.predicate,s.file,s.record FROM relation_origin o JOIN source_relation s ON s.id=o.source_relation_id
+              WHERE o.relation_id=? ORDER BY s.predicate
+            """, (row["id"],)).fetchall()
+            assert [item["predicate"] for item in inputs] == ["framebank:Role", "framebank:has_element"]
+            assert all(item["file"] == row["file"] and item["record"] == row["record"] for item in inputs)
+            if metadata["raw_role"] == labels[4]:
+                assert metadata["metaphorical"] is True
+        choice = connection.execute("""
+          SELECT subject_id FROM fact_relation WHERE predicate='core:semantic_role'
+          AND json_extract(attributes,'$.normalization.raw_role')=?
+        """, (labels[5],)).fetchone()
+        assert not connection.execute("""
+          SELECT 1 FROM fact_relation WHERE object_id=? AND predicate IN ('core:cause','core:stimulus')
+        """, (choice[0],)).fetchone()
+        for predicate in ["role:framebank_causer", "role:framebank_cause_of_background_situation"]:
+            count = connection.execute("SELECT count(*) FROM fact_relation WHERE predicate=?", (predicate,)).fetchone()[0]
+            assert count == (1 if projection == "role_assignment_and_slot_edges" else 0)
+        for predicate in ["core:cause", "core:path"]:
+            rows = connection.execute("SELECT * FROM fact_relation WHERE source='amr' AND predicate=?", (predicate,)).fetchall()
+            assert len(rows) == 2
+            for row in rows:
+                metadata = json.loads(row["attributes"])["normalization"]
+                assert metadata["context_kind"] == "question" and metadata["question_variables"]
+                assert connection.execute("SELECT count(*) FROM relation_origin WHERE relation_id=?", (row["id"],)).fetchone()[0] == 1
+        assert connection.execute("SELECT 1 FROM fact_relation WHERE source='amr' AND predicate='amr:ARG0'").fetchone()
+        assert connection.execute("SELECT count(*) FROM fact_relation WHERE predicate='ruwordnet:cause'").fetchone()[0] == 1
+        assert not connection.execute("PRAGMA foreign_key_check").fetchall()
+    repeated = rebuild(workspace, force=True)
+    assert repeated["fingerprints"] == generation["fingerprints"]
+    assert rebuild(workspace)["skipped"]
+    assert {source: inventory(workspace.snapshot(source)[0] / "payload") for source in CATALOG} == before
 
 
 def test_input_changes_during_build_prevent_publication(tmp_path, monkeypatch):
