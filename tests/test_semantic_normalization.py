@@ -387,6 +387,101 @@ def test_cause_result_stimulus_and_path_share_core_with_exact_origins(tmp_path, 
     assert {source: inventory(workspace.snapshot(source)[0] / "payload") for source in CATALOG} == before
 
 
+@pytest.mark.parametrize("boundary_kind", ["TimePoint", "TimeInterval"])
+def test_temporal_inverses_and_subevents_preserve_direction_context_and_replay(tmp_path, boundary_kind):
+    sources = make_sources(tmp_path / "inputs")
+    selected = [("starts", "isStartedBy", "starts"),
+                ("finishes", "isFinishedBy", "finishes"),
+                ("meetsTemporally", "isMetTemporallyBy", "meets_temporally"),
+                ("hasSubEvent", "isSubEventOf", "subevent")]
+    nodes = []
+    edges = []
+    expected_labels = {}
+    node_kinds = [(boundary_kind, "TimeInterval"), (boundary_kind, "TimeInterval"),
+                  ("TimeInterval", "TimeInterval"), ("Event", "Event")]
+    for position, (forward, inverse, predicate) in enumerate(selected):
+        first_kind, second_kind = node_kinds[position]
+        first = f"a{position}"
+        second = f"b{position}"
+        expected_labels[predicate] = (f"{first_kind} #{position * 2}", f"{second_kind} #{position * 2 + 1}")
+        for identifier, label in zip([first, second], expected_labels[predicate]):
+            nodes.append(f'<g class="node"><title>{identifier}</title><text>{label}</text></g>')
+        edges.extend([
+            f'<g class="edge" id="{forward}"><title>{first}-&gt;{second}</title><text>{forward}</text></g>',
+            f'<g class="edge" id="{inverse}"><title>{second}-&gt;{first}</title><text>{inverse}</text></g>',
+        ])
+    edges.append('<g class="edge" id="during"><title>a3-&gt;b0</title><text>during</text></g>')
+    write(sources["semontocor"] / "example.svg",
+          '<svg xmlns="http://www.w3.org/2000/svg"><g class="graph"><text>Временная структура.</text>' +
+          "".join(nodes + edges) + '</g></svg>')
+    path = sources["amr"] / "massive_amr.jsonl"
+    amr = json.loads(path.read_text(encoding="utf-8"))
+    amr["raw_amr"] = "(c / contest :subevent (r / run-02 :subevent-of (g / game :time (u / amr-unknown))))"
+    write(path, json.dumps(amr, ensure_ascii=False) + "\n")
+    workspace = Workspace(tmp_path / "work")
+    for source, directory in sources.items():
+        pipeline.import_local(workspace, source, directory, complete=True)
+    snapshots = {source: inventory(workspace.snapshot(source)[0] / "payload") for source in CATALOG}
+    generation = rebuild(workspace)
+    with queries.connect(workspace.database()) as connection:
+        for forward, inverse, predicate in selected:
+            rows = connection.execute("""
+              SELECT f.*,s.label AS subject_label,o.label AS object_label FROM fact_relation f
+              JOIN entity s ON s.id=f.subject_id JOIN entity o ON o.id=f.object_id
+              WHERE f.source='semontocor' AND f.predicate=? ORDER BY f.id
+            """, ("core:" + predicate,)).fetchall()
+            assert len(rows) == 2 and rows[0]["id"] != rows[1]["id"]
+            assert {(row["subject_label"], row["object_label"]) for row in rows} == {expected_labels[predicate]}
+            assert {json.loads(row["attributes"])["normalization"]["inverted"] for row in rows} == {False, True}
+            for row in rows:
+                attributes = json.loads(row["attributes"])
+                metadata = attributes["normalization"]
+                assert metadata["level"] == "text_graph" and metadata["role"] is None
+                original = connection.execute("""
+                  SELECT s.* FROM relation_origin o JOIN source_relation s ON s.id=o.source_relation_id
+                  WHERE o.relation_id=?
+                """, (row["id"],)).fetchall()
+                assert len(original) == 1
+                original = original[0]
+                assert original["id"] == metadata["original_id"]
+                assert original["predicate"] == "semontocor:" + (inverse if metadata["inverted"] else forward)
+                assert original["subject_id"] == metadata["communicative_anchor"]
+                endpoints = (original["subject_id"], original["object_id"])
+                assert (row["subject_id"], row["object_id"]) == (endpoints[::-1] if metadata["inverted"] else endpoints)
+                assert original["file"] == row["file"] and original["record"] == row["record"]
+                assert json.loads(original["attributes"])["raw"] == attributes["raw"]
+                assert connection.execute("SELECT 1 FROM original_fact_relation WHERE id=?", (original["id"],)).fetchone()
+                assert connection.execute("SELECT 1 FROM entity WHERE id=?", (metadata["context_id"],)).fetchone()
+            graph = queries.neighborhood(workspace.database(), rows[0]["subject_id"])
+            assert {row["id"] for row in rows} <= {edge["id"] for edge in graph["edges"]}
+            card = queries.entity_card(workspace.database(), rows[0]["subject_id"])
+            assert {row["id"] for row in rows} <= {origin["relation_id"] for origin in card["relation_origins"]}
+        amr_rows = connection.execute("""
+          SELECT f.*,s.label AS subject_label,o.label AS object_label FROM fact_relation f
+          JOIN entity s ON s.id=f.subject_id JOIN entity o ON o.id=f.object_id
+          WHERE f.source='amr' AND f.predicate='core:subevent'
+        """).fetchall()
+        assert len(amr_rows) == 4
+        assert {(row["subject_label"], row["object_label"]) for row in amr_rows} == {("contest", "run-02"), ("game", "run-02")}
+        metadata = [json.loads(row["attributes"])["normalization"] for row in amr_rows]
+        assert {item["locale"] for item in metadata} == {"ru-RU", "en-US"}
+        assert all(item["context_kind"] == "question" and item["question_variables"] for item in metadata)
+        for row, item in zip(amr_rows, metadata):
+            original = connection.execute("SELECT * FROM source_relation WHERE id=?", (item["original_id"],)).fetchone()
+            assert original["predicate"] == "amr:subevent"
+            assert (original["subject_id"], original["object_id"]) == (row["subject_id"], row["object_id"])
+            assert original["rule"] == item["original_rule"]
+            assert connection.execute("SELECT count(*) FROM relation_origin WHERE relation_id=?", (row["id"],)).fetchone()[0] == 1
+        assert connection.execute("SELECT count(*) FROM fact_relation WHERE predicate='semontocor:during'").fetchone()[0] == 1
+        for predicate in ["soc:sub_event", "amr:subevent"]:
+            assert not connection.execute("SELECT 1 FROM fact_relation WHERE predicate=?", (predicate,)).fetchone()
+        assert not connection.execute("PRAGMA foreign_key_check").fetchall()
+    repeated = rebuild(workspace, force=True)
+    assert repeated["fingerprints"] == generation["fingerprints"]
+    assert rebuild(workspace)["skipped"]
+    assert {source: inventory(workspace.snapshot(source)[0] / "payload") for source in CATALOG} == snapshots
+
+
 def test_input_changes_during_build_prevent_publication(tmp_path, monkeypatch):
     import research.language_resources.warehouse as warehouse
 

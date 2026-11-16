@@ -13,6 +13,7 @@
     "path": "core:path",
     "poss": "core:possessor",
     "purpose": "core:purpose",
+    "subevent": "core:subevent",
     "time": "core:time",
     "topic": "core:topic"
   },
@@ -658,6 +659,11 @@
       "predicate": "core:before",
       "role": null
     },
+    "finishes": {
+      "inverse": false,
+      "predicate": "core:finishes",
+      "role": null
+    },
     "hasAboutness": {
       "inverse": false,
       "predicate": "soc:aboutness",
@@ -860,7 +866,7 @@
     },
     "hasSubEvent": {
       "inverse": false,
-      "predicate": "soc:sub_event",
+      "predicate": "core:subevent",
       "role": null
     },
     "hasSubset": {
@@ -983,6 +989,11 @@
       "predicate": "soc:experiencer",
       "role": null
     },
+    "isFinishedBy": {
+      "inverse": true,
+      "predicate": "core:finishes",
+      "role": null
+    },
     "isFrequencyOf": {
       "inverse": true,
       "predicate": "core:frequency",
@@ -1031,6 +1042,11 @@
     "isMemberOf": {
       "inverse": true,
       "predicate": "soc:member",
+      "role": null
+    },
+    "isMetTemporallyBy": {
+      "inverse": true,
+      "predicate": "core:meets_temporally",
       "role": null
     },
     "isMethodOf": {
@@ -1098,6 +1114,11 @@
       "predicate": "soc:source",
       "role": null
     },
+    "isStartedBy": {
+      "inverse": true,
+      "predicate": "core:starts",
+      "role": null
+    },
     "isStartingPointOf": {
       "inverse": true,
       "predicate": "soc:starting_point",
@@ -1110,7 +1131,7 @@
     },
     "isSubEventOf": {
       "inverse": true,
-      "predicate": "soc:sub_event",
+      "predicate": "core:subevent",
       "role": null
     },
     "isSubsetOf": {
@@ -1152,7 +1173,17 @@
       "inverse": true,
       "predicate": "soc:value",
       "role": null
+    },
+    "meetsTemporally": {
+      "inverse": false,
+      "predicate": "core:meets_temporally",
+      "role": null
+    },
+    "starts": {
+      "inverse": false,
+      "predicate": "core:starts",
+      "role": null
     }
   },
-  "version": "semantic-unification-v3"
+  "version": "semantic-unification-v4"
 }
