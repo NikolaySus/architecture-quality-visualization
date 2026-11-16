@@ -32,24 +32,66 @@ def load_rules(path=RULES_FILE):
     return rules
 
 
+def _parse_role_expression(key, aliases):
+    key = key.strip()
+    if key in aliases:
+        return {"operator": "role", "roles": [aliases[key]]}
+    # Alternatives contain conjunctions. Their order follows the published examples.
+    for separator, operator in [("/", "any_of"), (" - ", "all_of")]:
+        if separator not in key:
+            continue
+        members = [_parse_role_expression(part, aliases) for part in key.split(separator)]
+        if any(member is None for member in members):
+            return None
+        unique = {json_text(member): member for member in members}
+        members = [unique[value] for value in sorted(unique)]
+        if len(members) == 1:
+            return members[0]
+        expression = {"operator": operator,
+                      "roles": sorted({role for member in members for role in member["roles"]})}
+        if any(member["operator"] != "role" for member in members):
+            expression["members"] = members
+        return expression
+    return None
+
+
 def parse_role(label, rules):
-    """Resolve whole labels first, then homogeneous conjunctions or alternatives."""
+    """Parse role alternatives and conjunctions, retaining source interpretation."""
     key = lexical_key(label)
     if key in rules["missing_role_labels"]:
         return {"status": "missing"}
-    aliases = rules["role_aliases"]
-    if key in aliases:
-        return {"status": "mapped", "operator": "role", "roles": [aliases[key]]}
-    alternative = "/" in key
-    conjunction = " - " in key
-    if alternative and conjunction:
-        return {"status": "mixed_expression"}
-    parts = key.split("/" if alternative else " - ")
-    if len(parts) < 2 or any(part.strip() not in aliases for part in parts):
-        return {"status": "unknown_label"}
-    roles = sorted({aliases[part.strip()] for part in parts})
-    operator = "any_of" if alternative else "all_of"
-    return {"status": "mapped", "operator": operator if len(roles) > 1 else "role", "roles": roles}
+    grammar = rules["framebank_role_grammar"]
+    qualifiers = {}
+    for prefix in grammar["metaphor_prefixes"]:
+        if key.startswith(prefix):
+            qualifiers["metaphorical"] = True
+            key = key.removeprefix(prefix)
+    for suffix in grammar["metaphor_suffixes"]:
+        if key.endswith(suffix):
+            qualifiers["metaphorical"] = True
+            key = key.removesuffix(suffix)
+    dashes = re.escape("".join(grammar["conjunction_dashes"]))
+    normalized = key
+    if key not in rules["role_aliases"]:
+        normalized = re.sub(r"\s*[" + dashes + r"]\s*", " - ", key)
+    expression = _parse_role_expression(normalized, rules["role_aliases"])
+    if expression is None:
+        return {"status": "unknown_label", **qualifiers}
+    result = {"status": "mapped", **expression, **qualifiers}
+    if normalized != key:
+        result["syntax_normalized"] = True
+    return result
+
+
+def _role_expression_label(expression):
+    if expression["operator"] == "role":
+        return expression["roles"][0]
+    members = expression.get("members") or [
+        {"operator": "role", "roles": [role]} for role in expression["roles"]]
+    labels = [_role_expression_label(member) for member in members]
+    labels = [label if member["operator"] == "role" else "(" + label + ")"
+              for label, member in zip(labels, members)]
+    return (" OR " if expression["operator"] == "any_of" else " AND ").join(labels)
 
 
 def logical_fingerprints(connection):
@@ -132,15 +174,19 @@ class Normalizer:
         roles = parsed["roles"]
         if parsed["operator"] == "role":
             return self.role_term(roles[0], original)
-        key = json_text({"operator": parsed["operator"], "roles": roles})
+        expression = {"operator": parsed["operator"], "roles": roles}
+        if "members" in parsed:
+            expression["members"] = parsed["members"]
+        key = json_text(expression)
         identifier = self.writer(original["source"]).entity("semantic:roles", "role_expression", key,
-            (" OR " if parsed["operator"] == "any_of" else " AND ").join(roles),
-            {"operator": parsed["operator"], "roles": roles, "catalog": self.version},
+            _role_expression_label(expression), {**expression, "catalog": self.version},
             original["file"], original["record"], self.version + "/role_expression", shared=True)
         if key not in self.expressions:
             self.expressions.add(key)
-            for position, role in enumerate(roles):
-                member = self.role_term(role, original)
+            members = parsed.get("members") or [
+                {"operator": "role", "roles": [role]} for role in roles]
+            for position, expression_member in enumerate(members):
+                member = self.role_expression(expression_member, original)
                 self.emit(original, identifier,
                     "core:alternative_role" if parsed["operator"] == "any_of" else "core:joint_role",
                     member, "role_expression", {"level": "role_vocabulary", "position": position})
@@ -158,6 +204,14 @@ class Normalizer:
         parsed = parse_role(label, self.rules)
         self.counts["framebank_role:" + parsed["status"]] += 1
         context = {"level": "slot_annotation", "role_status": parsed["status"], "raw_role": label}
+        qualifiers = {"metaphorical": True} if parsed.get("metaphorical") else {}
+        context.update(qualifiers)
+        if qualifiers:
+            self.counts["framebank_role:metaphorical_" + parsed["status"]] += 1
+        if parsed.get("syntax_normalized"):
+            self.counts["framebank_role:normalized_conjunction"] += 1
+        if "members" in parsed:
+            self.counts["framebank_role:nested_expression"] += 1
         owner = owners[0] if len(owners) == 1 else None
         context_inputs = [owner["id"]] if owner else []
         if owner:
@@ -171,13 +225,14 @@ class Normalizer:
                       "unresolved_role", context, context_inputs)
             return
         target = self.role_expression(parsed, original)
+        expression = {key: parsed[key] for key in ["operator", "roles", "members"] if key in parsed}
         self.emit(original, original["subject_id"], "core:semantic_role", target, "role_assignment",
-                  {**context, "operator": parsed["operator"], "roles": parsed["roles"]}, context_inputs)
+                  {**context, **expression}, context_inputs)
         denotation = (original["object_id"], target)
         if denotation not in self.denotations:
             self.denotations.add(denotation)
             self.emit(original, original["object_id"], "core:role_denotation", target, "role_denotation",
-                      {"level": "role_vocabulary", "raw_role": label})
+                      {"level": "role_vocabulary", "raw_role": label, **qualifiers})
         if self.rules["framebank_projection"] != "role_assignment_and_slot_edges" or not owner:
             return
         if parsed["operator"] == "any_of":
@@ -304,6 +359,15 @@ def normalize(connection, rules=None):
     original_count = connection.execute("SELECT count(*) FROM original_fact_relation").fetchone()[0]
     if original_count != before:
         raise ValueError("Original assertion count changed during normalization")
+    qualified = connection.execute("""
+      SELECT count(*) FROM normalization_fact_relation
+      WHERE predicate IN ('core:semantic_role','core:unresolved_role')
+        AND json_extract(attributes,'$.normalization.metaphorical')=1
+    """).fetchone()[0]
+    expected_qualified = sum(value for key, value in normalizer.counts.items()
+                             if key.startswith("framebank_role:metaphorical_"))
+    if qualified != expected_qualified:
+        raise ValueError("Normalization lost a source metaphor qualifier")
     result = {"version": rules["version"], "inputs": input_count, "before_relations": before,
               "after_relations": after, "original_relations": original_count,
               "counts": dict(normalizer.counts), "samples": dict(normalizer.samples),
@@ -313,7 +377,7 @@ def normalize(connection, rules=None):
               "framebank_projection": rules["framebank_projection"],
               "validation": {"input_coverage": "pass", "original_assertion_count": "pass",
                              "original_assertion_values": "pass", "output_origins": "pass",
-                             "context_references": "pass"}}
+                             "context_references": "pass", "metaphor_qualifiers": "pass"}}
     connection.executescript("""
       DROP TABLE normalization_input;
       DROP TABLE normalization_owner;
@@ -324,4 +388,3 @@ def normalize(connection, rules=None):
     """)
     connection.row_factory = previous_factory
     return result
-

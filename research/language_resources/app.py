@@ -2,6 +2,7 @@
 
 from html import escape
 from datetime import datetime
+import json
 from pathlib import Path
 import sys
 import textwrap
@@ -40,8 +41,10 @@ def graph_html(graph, root=None):
                          title=escape(f"{node['kind']} · {node['source'] or 'shared'} · {node['id']}"),
                          color=color, size=18 if node["id"] == root else 11)
     for edge in graph["edges"]:
+        metaphorical = json.loads(edge["attributes"]).get("normalization", {}).get("metaphorical")
+        interpretation = " · метафорическое назначение" if metaphorical else ""
         network.add_edge(edge["subject_id"], edge["object_id"], label=edge["predicate"].split(":", 1)[-1],
-                         title=escape(f"{edge['predicate']} · {edge['rule']} · {edge['file']} · {edge['record']}"),
+                         title=escape(f"{edge['predicate']} · {edge['rule']} · {edge['file']} · {edge['record']}" + interpretation),
                          dashes=edge["rule"] != "source")
     network.set_options('''{
       "interaction":{"hover":true,"navigationButtons":true},
@@ -161,11 +164,16 @@ def main():
                            "record": st.column_config.TextColumn("Запись", width="large")},
             hide_index=True, width="stretch")
         st.write("Входящие и исходящие связи")
-        st.dataframe(pd.DataFrame(card["relations"]).reindex(columns=["subject_label", "predicate", "object_label",
+        relations = pd.DataFrame(card["relations"])
+        relations["metaphorical"] = [json.loads(row["attributes"]).get("normalization", {}).get("metaphorical")
+                                     for row in card["relations"]]
+        st.dataframe(relations.reindex(columns=["subject_label", "predicate", "object_label", "metaphorical",
             "source", "rule", "file", "record", "id", "subject_id", "object_id", "attributes"]),
             column_config={"subject_label": st.column_config.TextColumn("Субъект", width="medium"),
                            "predicate": st.column_config.TextColumn("Отношение", width="medium"),
-                           "object_label": st.column_config.TextColumn("Объект", width="medium")},
+                           "object_label": st.column_config.TextColumn("Объект", width="medium"),
+                           "metaphorical": st.column_config.CheckboxColumn("Метафоричность", width="small",
+                               help="Опубликованная метка относится к этому назначению роли.")},
             hide_index=True, width="stretch")
         if card["relation_origins"]:
             st.write("Основания преобразования отношений")

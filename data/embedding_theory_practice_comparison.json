@@ -1,0 +1,324 @@
+{
+  "title": "Сверка качества и задержки моделей текстовых эмбеддингов",
+  "version": "0.1",
+  "source": {
+    "benchmark": "MTEB(rus, v1.1)",
+    "scores_url": "https://mteb-leaderboard-backend.hf.space/v1/benchmarks/MTEB%28rus%2C%20v1.1%29/scores",
+    "leaderboard_url": "https://mteb-leaderboard.hf.space/benchmark/MTEB%28rus%2C%20v1.1%29",
+    "retrieved_at_utc": "2026-11-10T11:12:51.610283+00:00",
+    "snapshot_date_moscow": "2026-11-10",
+    "response_sha256": "c38168045b000cca3e4c818b2c0be2667dc2a8204ec4e606ce3fbf669775bcbb",
+    "response_bytes": 693173,
+    "ranking": "Default published order and rank of the full 23-task leaderboard",
+    "task_count": 23,
+    "available_model_rows": 255,
+    "practice_origin": "Published ruMTEB results"
+  },
+  "quality_metrics": [
+    {
+      "task": "MIRACLRetrievalHardNegatives.v2",
+      "metric": "nDCG@10",
+      "main_score": "ndcg_at_10",
+      "split": "dev",
+      "subset": "ru"
+    },
+    {
+      "task": "MIRACLReranking",
+      "metric": "nDCG@10",
+      "main_score": "ndcg_at_10",
+      "split": "dev",
+      "subset": "ru"
+    },
+    {
+      "task": "RuBQRetrieval",
+      "metric": "nDCG@10",
+      "main_score": "ndcg_at_10",
+      "split": "test",
+      "subset": "default"
+    },
+    {
+      "task": "RuBQReranking",
+      "metric": "MAP@1000",
+      "main_score": "map_at_1000",
+      "split": "test",
+      "subset": "default"
+    }
+  ],
+  "latency": {
+    "unit": "ms/embedding",
+    "protocol": "Один текст, прогретая модель, с токенизацией.",
+    "conditions": "Оборудование и набор входов фиксируются перед измерениями."
+  },
+  "models": [
+    {
+      "rank": 1,
+      "model": "ai-sage/Giga-Embeddings-instruct-10B-A1.8B-0826",
+      "url": "https://huggingface.co/ai-sage/Giga-Embeddings-instruct-10B-A1.8B-0826",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.762
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.68174
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.81004
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.80881
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 2,
+      "model": "ai-sage/Giga-Embeddings-instruct-3B-0826",
+      "url": "https://huggingface.co/ai-sage/Giga-Embeddings-instruct-3B-0826",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.75246
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.67592
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.79813
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.79881
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 3,
+      "model": "ai-sage/Giga-Embeddings-instruct",
+      "url": "https://huggingface.co/ai-sage/Giga-Embeddings-instruct",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.74739
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.67529
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.80624
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.805069
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 4,
+      "model": "Qwen/Qwen3-Embedding-8B",
+      "url": "https://huggingface.co/Qwen/Qwen3-Embedding-8B",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.73363
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.6691
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.7631
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.734738
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 5,
+      "model": "codefuse-ai/F2LLM-v2-14B",
+      "url": "https://huggingface.co/codefuse-ai/F2LLM-v2-14B",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.65264
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.63422
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.78547
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.78299
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 6,
+      "model": "codefuse-ai/F2LLM-v2-8B",
+      "url": "https://huggingface.co/codefuse-ai/F2LLM-v2-8B",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.6549
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.63215
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.77446
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.77614
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 7,
+      "model": "ai-forever/FRIDA",
+      "url": "https://huggingface.co/ai-forever/FRIDA",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.72389
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.6598
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.72929
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.770172
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 8,
+      "model": "Qwen/Qwen3-Embedding-4B",
+      "url": "https://huggingface.co/Qwen/Qwen3-Embedding-4B",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.71019
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.65189
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.73648
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.722786
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 9,
+      "model": "ai-sage/Giga-Embeddings-instruct-480M-0826",
+      "url": "https://huggingface.co/ai-sage/Giga-Embeddings-instruct-480M-0826",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.71046
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.65525
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.73574
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.75908
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    },
+    {
+      "rank": 10,
+      "model": "codefuse-ai/F2LLM-v2-4B",
+      "url": "https://huggingface.co/codefuse-ai/F2LLM-v2-4B",
+      "quality": {
+        "MIRACLRetrievalHardNegatives.v2": {
+          "theory": null,
+          "practice": 0.63796
+        },
+        "MIRACLReranking": {
+          "theory": null,
+          "practice": 0.61793
+        },
+        "RuBQRetrieval": {
+          "theory": null,
+          "practice": 0.75776
+        },
+        "RuBQReranking": {
+          "theory": null,
+          "practice": 0.76431
+        }
+      },
+      "mean_latency_ms": {
+        "theory": null,
+        "practice": null
+      }
+    }
+  ]
+}

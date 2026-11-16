@@ -9,8 +9,8 @@ pytest.importorskip("penman")
 
 from test_language_resources import make_sources, write
 from research.language_resources import normalization, pipeline, queries
-from research.language_resources.storage import CATALOG, Workspace, inventory
-from research.language_resources.warehouse import input_signature, rebuild
+from research.language_resources.storage import CATALOG, Workspace, inventory, json_text
+from research.language_resources.warehouse import input_signature, rebuild, stable_id
 
 
 @pytest.mark.parametrize("label,operator,roles", [
@@ -27,7 +27,7 @@ def test_role_labels_and_logical_expressions(label, operator, roles):
 
 @pytest.mark.parametrize("label,status", [
     ("NULL", "missing"), ("- ", "missing"), ("неизвестная роль", "unknown_label"),
-    ("агенс / каузатор - инструмент", "mixed_expression"),
+    ("агенс / неизвестная роль - инструмент", "unknown_label"),
 ])
 def test_role_labels_requiring_review(label, status):
     assert normalization.parse_role(label, normalization.load_rules()) == {"status": status}
@@ -93,11 +93,11 @@ def test_semantic_replacements_and_provenance(tmp_path, monkeypatch, projection)
             assert attributes["context_kind"] == "question" and attributes["question_variables"]
         assert not connection.execute("SELECT 1 FROM fact_relation WHERE predicate='framebank:Role'").fetchone()
         assert connection.execute("SELECT count(*) FROM original_fact_relation WHERE predicate='framebank:Role'").fetchone()[0] == 10
-        assert connection.execute("SELECT count(*) FROM fact_relation WHERE predicate='core:unresolved_role'").fetchone()[0] == 3
+        assert connection.execute("SELECT count(*) FROM fact_relation WHERE predicate='core:unresolved_role'").fetchone()[0] == 2
         role_assignments = connection.execute("SELECT * FROM fact_relation WHERE predicate='core:semantic_role'").fetchall()
-        assert len(role_assignments) == 7
+        assert len(role_assignments) == 8
         alternatives = [row for row in role_assignments
-                        if json.loads(row["attributes"])["normalization"]["operator"] == "any_of"]
+                        if json.loads(row["attributes"])["normalization"]["raw_role"] == "агенс / каузатор"]
         assert len(alternatives) == 1
         alternative_slot = alternatives[0]["subject_id"]
         assert not connection.execute("SELECT 1 FROM fact_relation WHERE predicate='core:agent' AND object_id=?", (alternative_slot,)).fetchone()
@@ -165,6 +165,117 @@ def test_failed_normalization_keeps_published_generation(tmp_path, monkeypatch):
     assert workspace.database().exists()
     assert len(list((workspace.root / "warehouse").glob("*.sqlite"))) == 1
     assert pipeline.status(workspace)["last_build"]["status"] == "error"
+
+
+@pytest.mark.parametrize("separator", ["-", "–", "—"])
+def test_role_conjunction_dash_variants(separator):
+    parsed = normalization.parse_role("агенс" + separator + "каузатор", normalization.load_rules())
+    assert parsed == {"status": "mapped", "operator": "all_of", "roles": ["Agent", "Causer"],
+                      "syntax_normalized": True}
+
+
+def test_nested_role_alternatives_retain_grouping_and_stable_order():
+    rules = normalization.load_rules()
+    first = normalization.parse_role("конечная точка - пациенс / конечная точка - тема", rules)
+    second = normalization.parse_role("тема - конечная точка / пациенс - конечная точка", rules)
+    assert first == second
+    assert first["operator"] == "any_of"
+    assert first["roles"] == ["FinalDestination", "Patient", "Theme"]
+    assert first["members"] == [
+        {"operator": "all_of", "roles": ["FinalDestination", "Patient"]},
+        {"operator": "all_of", "roles": ["FinalDestination", "Theme"]},
+    ]
+    retained = normalization.parse_role("место / место - пациенс", rules)
+    assert len(retained["members"]) == 2
+    assert {member["operator"] for member in retained["members"]} == {"role", "all_of"}
+    assert normalization.parse_role("агенс / агенс", rules) == {
+        "status": "mapped", "operator": "role", "roles": ["Agent"]}
+
+
+@pytest.mark.parametrize("label,operator,roles", [
+    ("агенс метаф.", "role", ["Agent"]),
+    ("МЕТАФОРИЧЕСКИЙ субъект психологического состояния", "role", ["SubjectOfPsychologicalState"]),
+    ("место - пациенс метаф.", "all_of", ["Location", "Patient"]),
+])
+def test_source_metaphor_qualifier(label, operator, roles):
+    assert normalization.parse_role(label, normalization.load_rules()) == {
+        "status": "mapped", "operator": operator, "roles": roles, "metaphorical": True}
+
+
+@pytest.mark.parametrize("label", ["агенс /", "агенс // каузатор", "агенс -- каузатор", "агенс -"])
+def test_incomplete_role_expression_remains_unresolved(label):
+    assert normalization.parse_role(label, normalization.load_rules()) == {"status": "unknown_label"}
+
+
+def test_unknown_metaphorical_role_keeps_qualifier_and_exact_aliases_win():
+    rules = normalization.load_rules()
+    assert normalization.parse_role("контейнер метаф.", rules) == {
+        "status": "unknown_label", "metaphorical": True}
+    rules["role_aliases"]["тест-термин"] = "TestTerm"
+    assert normalization.parse_role("тест-термин", rules) == {
+        "status": "mapped", "operator": "role", "roles": ["TestTerm"]}
+
+
+@pytest.mark.parametrize("projection", ["role_assignment_and_slot_edges", "role_assignment_only"])
+def test_nested_graph_and_metaphor_provenance(tmp_path, monkeypatch, projection):
+    sources = semantic_sources(tmp_path / "inputs")
+    labels = ["место", "место метаф.", "конечная точка - пациенс / конечная точка - тема",
+              "место - пациенс метаф.", "контейнер метаф.", "агенс / каузатор"]
+    write(sources["framebank"] / "framebank_dict_cx_items.txt", "ConstrIndex\tPlace\tRole\n" +
+          "".join(f"1\t{position}\t{label}\n" for position, label in enumerate(labels, 1)))
+    workspace = Workspace(tmp_path / "work")
+    pipeline.import_local(workspace, "framebank", sources["framebank"], complete=True)
+    snapshot_before = inventory(workspace.snapshot("framebank")[0] / "payload")
+    rules = normalization.load_rules()
+    rules["framebank_projection"] = projection
+    monkeypatch.setattr(normalization, "load_rules", lambda: rules)
+    generation = rebuild(workspace)
+    with queries.connect(workspace.database()) as connection:
+        assignments = connection.execute("SELECT * FROM fact_relation WHERE predicate='core:semantic_role'").fetchall()
+        by_label = {json.loads(row["attributes"])["normalization"]["raw_role"]: row for row in assignments}
+        assert by_label["место"]["object_id"] == by_label["место метаф."]["object_id"]
+        assert "metaphorical" not in json.loads(by_label["место"]["attributes"])["normalization"]
+        for label in ["место метаф.", "место - пациенс метаф."]:
+            assignment = by_label[label]
+            assert json.loads(assignment["attributes"])["normalization"]["metaphorical"] is True
+            term = connection.execute("SELECT attributes FROM entity WHERE id=?", (assignment["object_id"],)).fetchone()
+            assert "metaphorical" not in json.loads(term[0])
+            origins = connection.execute("""
+              SELECT s.* FROM relation_origin o JOIN source_relation s ON s.id=o.source_relation_id
+              WHERE o.relation_id=? AND s.predicate='framebank:Role'
+            """, (assignment["id"],)).fetchall()
+            assert len(origins) == 1
+            original = origins[0]
+            assert original["file"] == assignment["file"] and original["record"] == assignment["record"]
+            assert original["rule"] == "source"
+            role = connection.execute("SELECT label FROM entity WHERE id=?", (original["object_id"],)).fetchone()[0]
+            assert role == label
+            slot_edges = connection.execute("""
+              SELECT * FROM fact_relation WHERE object_id=? AND rule LIKE '%/slot_role'
+            """, (assignment["subject_id"],)).fetchall()
+            assert bool(slot_edges) == (projection == "role_assignment_and_slot_edges")
+            assert all(json.loads(edge["attributes"])["normalization"]["metaphorical"] for edge in slot_edges)
+        unresolved = connection.execute("SELECT attributes FROM fact_relation WHERE predicate='core:unresolved_role'").fetchone()
+        assert json.loads(unresolved[0])["normalization"]["metaphorical"] is True
+        nested = by_label[labels[2]]
+        members = connection.execute("""
+          SELECT e.kind,e.attributes FROM fact_relation f JOIN entity e ON e.id=f.object_id
+          WHERE f.subject_id=? AND f.predicate='core:alternative_role'
+        """, (nested["object_id"],)).fetchall()
+        assert len(members) == 2 and all(row["kind"] == "role_expression" for row in members)
+        assert all(json.loads(row["attributes"])["operator"] == "all_of" for row in members)
+        assert not connection.execute("""
+          SELECT 1 FROM fact_relation WHERE object_id=? AND rule LIKE '%/slot_role'
+        """, (nested["subject_id"],)).fetchone()
+        flat = by_label["агенс / каузатор"]
+        assert flat["object_id"] == stable_id(None, "semantic:roles", "role_expression", json_text({
+            "operator": "any_of", "roles": ["Agent", "Causer"]}))
+        assert generation["diagnostics"]["semantic_normalization"]["validation"]["metaphor_qualifiers"] == "pass"
+        assert not connection.execute("PRAGMA foreign_key_check").fetchall()
+    repeated = rebuild(workspace, force=True)
+    assert repeated["fingerprints"] == generation["fingerprints"]
+    assert rebuild(workspace)["skipped"]
+    assert inventory(workspace.snapshot("framebank")[0] / "payload") == snapshot_before
 
 
 def test_input_changes_during_build_prevent_publication(tmp_path, monkeypatch):

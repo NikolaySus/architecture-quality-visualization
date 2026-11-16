@@ -37,6 +37,11 @@
     "TopicOfThought": "topic"
   },
   "framebank_projection": "role_assignment_and_slot_edges",
+  "framebank_role_grammar": {
+    "conjunction_dashes": ["-", "–", "—"],
+    "metaphor_prefixes": ["метафорический "],
+    "metaphor_suffixes": [" метаф."]
+  },
   "framebank_roles": {
     "support": {
       "definition": "Used in nominal constructions with support (light) verbs, e.g. _make a decision_.",
@@ -1143,5 +1148,5 @@
       "role": null
     }
   },
-  "version": "semantic-unification-v1"
+  "version": "semantic-unification-v2"
 }

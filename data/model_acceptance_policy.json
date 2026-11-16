@@ -1,0 +1,31 @@
+{
+  "version": "0.1",
+  "date": "2026-11-03",
+  "status": "project_policy_with_indirect_empirical_support",
+  "reference_model": "ai-sage/Giga-Embeddings-instruct-10B-A1.8B-0826",
+  "reference_scores_checked": "2026-09-15",
+  "quality_policy": "no_point_score_regression_against_fixed_reference",
+  "quality_floors": [
+    {"benchmark": "MIRACLRetrievalHardNegatives.v2", "split": "dev", "subset": "ru", "metric": "nDCG@10", "floor": 0.76200, "queries": 1000},
+    {"benchmark": "MIRACLReranking", "split": "dev", "subset": "ru", "metric": "nDCG@10", "floor": 0.68174, "queries": 1247},
+    {"benchmark": "RuBQRetrieval", "split": "test", "subset": "default", "metric": "nDCG@10", "floor": 0.81004, "queries": 1692},
+    {"benchmark": "RuBQReranking", "split": "test", "subset": "default", "metric": "MAP@1000", "floor": 0.80881, "queries": 1551}
+  ],
+  "latency_policy": {
+    "mean_seconds_max": 0.1,
+    "p95_seconds_max": 0.1,
+    "batch_size": 1,
+    "mode": "warm_model_query_encoding_without_queue",
+    "scope": "each_of_the_four_query_sets_separately_on_declared_environment",
+    "full_response_target_seconds": 1.0,
+    "embedding_budget_share": 0.1,
+    "budget_share_status": "explicit_engineering_assumption_not_a_measured_human_threshold"
+  },
+  "sources": [
+    {"id": "1", "title": "Kohavi et al. Online Controlled Experiments at Large Scale. KDD 2013", "url": "https://exp-platform.com/Documents/2013%20controlledExperimentsAtScale.pdf", "locator": "section 1 and section 3.4", "sample": "typically millions per treatment at platform level; exact slowdown-arm N not reported", "finding": "two-week 100ms and 250ms slowdowns, 10% users each; 0.6% revenue per 100ms improvement; subsecond server p95"},
+    {"id": "2", "title": "Brutlag. Speed Matters. Google Research, 2009", "url": "https://www.research.google/blog/speed-matters/", "locator": "experiment summary", "sample": "participant count not disclosed", "finding": "100-400ms added search delay; 0.2-0.6% fewer searches per user over four or six weeks"},
+    {"id": "3", "title": "Galletta et al. Web Site Delays: How Tolerant are Users? JAIS 5(1), 2004", "url": "https://gwern.net/doc/economics/advertising/2004-galletta.pdf", "doi": "10.17705/1jais.00044", "locator": "abstract, methods and results", "sample": "196 undergraduate participants", "finding": "random assignment to delays 0,2,4,6,8,10,12s; effects on performance, attitudes and behavioral intentions, not a validated embedding latency or fatigue cutoff"},
+    {"id": "4", "title": "Wang et al. How Well do Offline Metrics Predict Online Performance of Product Ranking Models? SIGIR 2023", "url": "https://cdn.amazon.science/ed/07/7766149e4f8d80e4572af86c353b/how-well-do-offline-metrics-predict-online-performance-of-product-ranking-models.pdf", "doi": "10.1145/3539618.3591865", "locator": "section 1, section 4.1 and table 1", "sample": "113 rankers, 114 online ranker pairs, billions of online queries and about 2 million offline queries; unique user N not reported", "finding": "up to 97% directional agreement on statistically significant online comparisons; no universal absolute nDCG cutoff"},
+    {"id": "5", "title": "Urbano and Marrero. How do Gain and Discount Functions Affect the Correlation between DCG and User Satisfaction? ECIR 2015", "url": "https://julian-urbano.info/files/publications/062-how-gain-discount-functions-affect-correlation-system-effectiveness-user-satisfaction.pdf", "doi": "10.1007/978-3-319-16354-3_20", "locator": "sections 2-4", "sample": "547 initial workers; 113 unique workers in final 4115 examples", "finding": "music retrieval at k=5 with a different normalization; numeric DCG is not directly satisfaction probability"}
+  ]
+}
