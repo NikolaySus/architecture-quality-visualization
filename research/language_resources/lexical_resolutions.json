@@ -1,0 +1,397 @@
+{
+  "version": "reviewed-ud-lemma-v1",
+  "decisions": [
+    {
+      "id": "amr-14387-ryadom",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "14387:ru-RU/word/9:14",
+      "form": "рядом",
+      "lemma": "рядом",
+      "expected_text": "кострома рядом с иркутском",
+      "selected_by": "user",
+      "selected_on": "2026-11-17",
+      "reason": "Выбор леммы пользователем для адресного присоединения компоненты MASSIVE 14387."
+    },
+    {
+      "id": "semontocor-olenina-66-net",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2008/olenina_66.svg/word/13:16",
+      "form": "нет",
+      "lemma": "нет",
+      "expected_text": "У вас такого нет, это точно\".",
+      "selected_by": "user",
+      "selected_on": "2026-11-17",
+      "reason": "Выбор леммы пользователем для адресного присоединения компоненты SemOntoCor 2008/olenina_66.svg."
+    },
+    {
+      "id": "semontocor-on-boitsya-konkurentsii-39-gotov",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2012/on_boitsya_konkurentsii_39.svg/word/33:38",
+      "form": "готов",
+      "lemma": "готовый",
+      "expected_text": "К чему оказывается совершенно не готов.",
+      "selected_by": "user",
+      "selected_on": "2026-11-17",
+      "reason": "Выбор леммы пользователем для адресного присоединения компоненты SemOntoCor 2012/on_boitsya_konkurentsii_39.svg."
+    },
+    {
+      "id": "amr-9998-izgotavlivaetsya",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "9998:ru-RU/word/8:23",
+      "form": "изготавливается",
+      "lemma": "изготавливаться",
+      "expected_text": "из чего изготавливается пахта",
+      "selected_by": "user",
+      "selected_on": "2026-11-17",
+      "reason": "Выбор леммы пользователем для адресного присоединения компоненты MASSIVE 9998."
+    },
+    {
+      "id": "amr-14337-khorosho",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "14337:ru-RU/word/12:18",
+      "form": "хорошо",
+      "lemma": "хорошо",
+      "expected_text": "у чейза все хорошо",
+      "selected_by": "user",
+      "selected_on": "2026-11-17",
+      "reason": "Выбор леммы пользователем для адресного присоединения компоненты MASSIVE 14337."
+    },
+    {
+      "id": "amr-6636-obmennye",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "6636:ru-RU/word/0:8",
+      "form": "обменные",
+      "lemma": "Обменный",
+      "ud_support": "lemma",
+      "expected_text": "обменные курсы",
+      "selected_by": "user",
+      "selected_on": "2026-11-17",
+      "reason": "Выбор леммы пользователем для адресного присоединения компоненты MASSIVE 6636 с подтверждением существования леммы в UD по другим словоформам."
+    },
+    {
+      "id": "semontocor-tekhnologii-10-nado",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2011/tekhnologii_10.svg/word/10:14",
+      "form": "надо",
+      "lemma": "надо",
+      "expected_text": "Может, не надо?",
+      "selected_by": "user",
+      "selected_on": "2026-11-22",
+      "reason": "Выбор леммы пользователем для адресного присоединения компоненты SemOntoCor 2011/tekhnologii_10.svg."
+    },
+    {
+      "id": "semontocor-zhivaya-zemlya-3-znachit",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2009/zhivaya_zemlya_3.svg/word/8:14",
+      "form": "значит",
+      "lemma": "значит",
+      "expected_text": "Что это значит?",
+      "selected_by": "user",
+      "selected_on": "2026-11-22",
+      "reason": "Выбор леммы пользователем для адресного присоединения компоненты SemOntoCor 2009/zhivaya_zemlya_3.svg."
+    },
+    {
+      "id": "component-review-01",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2007/zheldor_30.svg/word/0:3",
+      "form": "Чем",
+      "lemma": "чем",
+      "expected_text": "Чем детальнее, тем дороже.",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 01 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+        "record": "dev-s147/token/28",
+        "form": "чем"
+      }
+    },
+    {
+      "id": "component-review-02",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "14955:ru-RU/word/0:8",
+      "form": "определи",
+      "lemma": "определить",
+      "expected_text": "определи десятку",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 02 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-test.conllu",
+        "record": "test-s323/token/11",
+        "form": "определённая"
+      },
+      "ud_support": "lemma"
+    },
+    {
+      "id": "component-review-03",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2009/novaya_model_obrazovaniya_16.svg/word/14:23",
+      "form": "бесплатно",
+      "lemma": "бесплатно",
+      "expected_text": "В том числе - бесплатно.",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 03 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-train.conllu",
+        "record": "train-s219/token/70",
+        "form": "бесплатно"
+      }
+    },
+    {
+      "id": "component-review-04",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2008/drakony_81.svg/word/0:7",
+      "form": "Узнаёте",
+      "lemma": "узнавать",
+      "expected_text": "Узнаёте?",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 04 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+        "record": "dev-s204/token/5",
+        "form": "узнаваемой"
+      },
+      "ud_support": "lemma"
+    },
+    {
+      "id": "component-review-05",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "13907:ru-RU/word/4:10",
+      "form": "значит",
+      "lemma": "значить",
+      "expected_text": "что значит ошарашенный",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 05 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+        "record": "dev-s108/token/7",
+        "form": "значит"
+      }
+    },
+    {
+      "id": "component-review-06",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "14843:ru-RU/word/17:23",
+      "form": "тайфун",
+      "lemma": "тайфун",
+      "expected_text": "как определяется тайфун",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 06 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-SynTagRus/ru_syntagrus-ud-train-a.conllu",
+        "record": "2006Veter.xml_150/token/17",
+        "form": "тайфунов"
+      },
+      "ud_support": "lemma"
+    },
+    {
+      "id": "component-review-07",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "14012:ru-RU/word/4:10",
+      "form": "значит",
+      "lemma": "значить",
+      "expected_text": "что значит твитнуть",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 07 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+        "record": "dev-s108/token/7",
+        "form": "значит"
+      }
+    },
+    {
+      "id": "component-review-10",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "13971:ru-RU/word/0:5",
+      "form": "опиши",
+      "lemma": "описать",
+      "expected_text": "опиши",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 10 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+        "record": "dev-s483/token/16",
+        "form": "описал"
+      },
+      "ud_support": "lemma"
+    },
+    {
+      "id": "component-review-12",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2008/drakony_136.svg/word/9:15",
+      "form": "больше",
+      "lemma": "больше",
+      "expected_text": "Дальше - больше.",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 12 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+        "record": "dev-s421/token/4",
+        "form": "больше"
+      }
+    },
+    {
+      "id": "component-review-13",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2011/tekhnologii_55.svg/word/0:3",
+      "form": "Что",
+      "lemma": "что",
+      "expected_text": "Что?",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 13 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+        "record": "dev-s108/token/9",
+        "form": "что"
+      }
+    },
+    {
+      "id": "component-review-14",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "15100:ru-RU/word/4:10",
+      "form": "далеко",
+      "lemma": "далеко",
+      "expected_text": "как далеко",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 14 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-train.conllu",
+        "record": "train-s212/token/3",
+        "form": "далеко"
+      }
+    },
+    {
+      "id": "component-review-15",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2006/uroki_139.svg/word/0:6",
+      "form": "Обидно",
+      "lemma": "обидно",
+      "expected_text": "Обидно.",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 15 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-SynTagRus/ru_syntagrus-ud-dev.conllu",
+        "record": "2018Puteshestvie_v_Armeniyu.xml_219/token/3",
+        "form": "обидно"
+      }
+    },
+    {
+      "id": "component-review-19",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "13120:ru-RU/word/0:7",
+      "form": "вычисли",
+      "lemma": "вычислить",
+      "expected_text": "вычисли",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 19 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-SynTagRus/ru_syntagrus-ud-test.conllu",
+        "record": "2020_Corpus2_0Peredacha.xml_293/token/2",
+        "form": "вычислил"
+      },
+      "ud_support": "lemma"
+    },
+    {
+      "id": "component-review-20",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2007/rumba_75.svg/word/0:7",
+      "form": "Будущее",
+      "lemma": "будущее",
+      "expected_text": "Будущее",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 20 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-train.conllu",
+        "record": "train-s564/token/8",
+        "form": "будущее"
+      }
+    },
+    {
+      "id": "component-review-23",
+      "source": "amr",
+      "namespace": "amr",
+      "local_id": "15007:ru-RU/word/0:9",
+      "form": "равняется",
+      "lemma": "равняться",
+      "expected_text": "равняется",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 23 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-train.conllu",
+        "record": "train-s3553/token/25",
+        "form": "равнялся"
+      },
+      "ud_support": "lemma"
+    },
+    {
+      "id": "component-review-24",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2007/pushka_9.svg/word/0:1",
+      "form": "3",
+      "lemma": "3",
+      "expected_text": "3.",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 24 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-GSD/ru_gsd-ud-dev.conllu",
+        "record": "dev-s17/token/3",
+        "form": "3"
+      }
+    },
+    {
+      "id": "component-review-25",
+      "source": "semontocor",
+      "namespace": "semontocor",
+      "local_id": "2010/mars_3_35.svg/word/0:8",
+      "form": "Динамики",
+      "lemma": "динамик",
+      "expected_text": "Динамики.",
+      "selected_by": "user",
+      "selected_on": "2026-11-30",
+      "reason": "Принятый разбор по правилу, лист 25 книги component_rule_comparison.xlsx.",
+      "review_reference": {
+        "file": "UD_Russian-SynTagRus/ru_syntagrus-ud-train-b.conllu",
+        "record": "2010Mars_3.xml_29/token/1",
+        "form": "Динамики"
+      }
+    }
+  ]
+}

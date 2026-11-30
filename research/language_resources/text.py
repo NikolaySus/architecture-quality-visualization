@@ -1,8 +1,10 @@
 """Derived word occurrences attached to the smallest aligned text fragment."""
 
 from collections import Counter, defaultdict
+import json
 import re
 
+from .storage import MODULE
 from .warehouse import lexical_key
 
 
@@ -11,15 +13,55 @@ WORD_PATTERN = re.compile(rf"{WORD_PART}(?:[-'’]{WORD_PART})*", re.UNICODE)
 WORD_RULE = "smallest-text-container-v1"
 LEMMA_RULE = "unambiguous-clean-ud-form-v2"
 RUWORDNET_TEXT_RULE = "ruwordnet-text-fields-v1"
+LEXICAL_RESOLUTIONS = MODULE / "lexical_resolutions.json"
+REVIEWED_LEMMA_RULE = "reviewed-published-ud-lemma-v1"
+
+
+def load_lexical_resolutions(path=LEXICAL_RESOLUTIONS):
+    catalog = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(catalog["version"], str) or not catalog["version"].strip():
+        raise ValueError("A lexical resolution catalog requires a rule version")
+    decisions = {}
+    identifiers = set()
+    for decision in catalog["decisions"]:
+        for field in ["id", "source", "namespace", "local_id", "form", "lemma", "expected_text"]:
+            if not isinstance(decision[field], str) or not decision[field].strip():
+                raise ValueError(f"Invalid lexical decision field: {field}")
+        key = (decision["source"], decision["namespace"], decision["local_id"])
+        if key in decisions or decision["id"] in identifiers:
+            raise ValueError("Duplicate lexical decision")
+        if lexical_key(decision["lemma"]) == "_":
+            raise ValueError("A lexical decision requires an explicit lemma")
+        if decision.get("ud_support", "form_lemma") not in {"form_lemma", "lemma"}:
+            raise ValueError("Unsupported UD evidence mode in a lexical decision")
+        identifiers.add(decision["id"])
+        decisions[key] = decision
+    return catalog["version"], decisions
+
+
+def _merge_ud_observation(previous, observation):
+    """Retain canonical provenance and POS shared by all supporting observations."""
+    if previous is None:
+        return observation
+    selected = min(previous, observation, key=lambda item: item[2:])
+    pos = previous[1] if previous[1] == observation[1] else None
+    return (observation[0], pos, *selected[2:])
 
 
 class WordIndex:
-    """One lookup per observed UD form, with ambiguous lemmas left unresolved."""
+    """Clean UD forms and explicitly reviewed, occurrence-scoped lemma choices."""
 
-    def __init__(self):
+    def __init__(self, resolutions=None):
         self.forms = {}
         self.typo_forms = set()
         self.observations = Counter()
+        self.resolution_version, self.decisions = load_lexical_resolutions() if resolutions is None else resolutions
+        self.reviewed_forms = {lexical_key(item["form"]) for item in self.decisions.values()}
+        self.review_candidates = defaultdict(dict)
+        self.reviewed_lemmas = {lexical_key(item["lemma"]) for item in self.decisions.values()
+                                if item.get("ud_support") == "lemma"}
+        self.lemma_candidates = {}
+        self.decision_statuses = {item["id"]: "not_observed" for item in self.decisions.values()}
 
     def observe(self, form, lemma, pos, file, record, *, typo=False):
         if not form:
@@ -33,6 +75,13 @@ class WordIndex:
             return
         self.observations["clean_observations"] += 1
         lemma = lexical_key(lemma)
+        if key in self.reviewed_forms:
+            previous = self.review_candidates[key].get(lemma)
+            candidate = (lemma, pos, file, str(record))
+            self.review_candidates[key][lemma] = _merge_ud_observation(previous, candidate)
+        if lemma in self.reviewed_lemmas:
+            observation = (lemma, pos, file, str(record), form)
+            self.lemma_candidates[lemma] = _merge_ud_observation(self.lemma_candidates.get(lemma), observation)
         if key not in self.forms:
             self.forms[key] = (lemma, pos, file, record)
         else:
@@ -51,6 +100,39 @@ class WordIndex:
             return "unique_lemma" if self.forms[key] else "ambiguous_form"
         return "typo_only" if key in self.typo_forms else "absent_form"
 
+    def resolve(self, form, source, namespace, local_id, text):
+        result = {"value": self.lookup(form), "reason": self.reason(form), "decision": None}
+        decision = self.decisions.get((source, namespace, local_id))
+        if decision is None:
+            return result
+        metadata = {**decision, "version": self.resolution_version}
+        lemma_evidence = decision.get("ud_support") == "lemma"
+        if lemma_evidence:
+            metadata["version"] = REVIEWED_LEMMA_RULE
+        if lexical_key(form) != lexical_key(decision["form"]) or text != decision["expected_text"]:
+            result["decision"] = {**metadata, "status": "context_mismatch"}
+            self.decision_statuses[decision["id"]] = "context_mismatch"
+            return result
+        lemma_key = lexical_key(decision["lemma"])
+        if lemma_evidence:
+            observation = self.lemma_candidates.get(lemma_key)
+            candidate = observation[:4] if observation else None
+            if observation:
+                result["ud_form"] = observation[4]
+                result["lemma_status"] = "reviewed_lemma"
+        else:
+            candidate = self.review_candidates[lexical_key(form)].get(lemma_key)
+        result["value"] = candidate
+        result["reason"] = "reviewed_lemma" if candidate else "reviewed_lemma_unavailable"
+        result["decision"] = {**metadata, "status": "applied" if candidate else "ud_support_missing"}
+        self.decision_statuses[decision["id"]] = result["decision"]["status"]
+        return result
+
+    def decision_summary(self):
+        return {"version": self.resolution_version, "decisions": [
+            {**decision, "status": self.decision_statuses[decision["id"]]}
+            for decision in self.decisions.values()]}
+
     def summary(self):
         return {"clean_observations": self.observations["clean_observations"],
                 "excluded_typo_observations": self.observations["excluded_typo_observations"],
@@ -61,6 +143,22 @@ class WordIndex:
 
 def word_matches(text):
     return list(WORD_PATTERN.finditer(text))
+
+
+def write_lemma_resolution(writer, node, resolution, file, record):
+    if not resolution["value"]:
+        return
+    lemma, pos, ud_file, ud_record = resolution["value"]
+    rule = LEMMA_RULE
+    attributes = {"basis": "unique_lemma_for_non_typo_ud_form", "ud_file": ud_file, "ud_record": ud_record}
+    decision = resolution["decision"]
+    if decision and decision["status"] == "applied":
+        rule = decision["version"]
+        attributes.update({"basis": "user_selected_non_typo_ud_lemma", "lexical_decision": decision})
+        if decision.get("ud_support") == "lemma":
+            attributes.update({"basis": "user_selected_published_ud_lemma", "ud_form": resolution["ud_form"]})
+    writer.lexeme(node, lemma, file, record, pos, rule=rule, attributes=attributes)
+    writer.evidence.append((node, "ud", ud_file, ud_record, rule))
 
 
 def write_words(writer, namespace, sentence, local_id, text, file, record, fragments=(), matches=None,
@@ -97,24 +195,27 @@ def write_words(writer, namespace, sentence, local_id, text, file, record, fragm
                 owners[index].append((width, fragment["id"]))
     for index, match in enumerate(matches):
         word_record = f"{record}/word/{match.start()}:{match.end()}"
-        lemma = writer.word_index.lookup(match.group()) if writer.word_index else None
-        reason = writer.word_index.reason(match.group()) if writer.word_index else "ud_unavailable"
+        word_local_id = f"{local_id}/word/{match.start()}:{match.end()}"
+        resolution = {"value": None, "reason": "ud_unavailable", "decision": None}
+        if writer.word_index:
+            resolution = writer.word_index.resolve(match.group(), writer.source, namespace, word_local_id, text)
+        lemma = resolution["value"]
+        reason = resolution["reason"]
         writer.counts[f"word_{reason}"] += 1
+        if resolution["decision"]:
+            writer.counts["lexical_decision_" + resolution["decision"]["status"]] += 1
         attributes = {**(context or {}), container_attribute: sentence, "start": match.start(), "end": match.end(),
-                      "position": index, "lemma_status": "ud_form" if lemma else "unresolved",
+                      "position": index, "lemma_status": resolution.get("lemma_status", "ud_form" if lemma else "unresolved"),
                       "lemma_reason": reason}
+        if resolution["decision"]:
+            attributes["lexical_decision"] = resolution["decision"]
         node = writer.entity(namespace, "word_occurrence",
-            f"{local_id}/word/{match.start()}:{match.end()}", match.group(), attributes,
+            word_local_id, match.group(), attributes,
             file, word_record, WORD_RULE)
         parents = {owner for _, owner in owners[index]} or {sentence}
         for parent in sorted(parents):
             writer.edge(parent, "text:contains_word", node, file, word_record, WORD_RULE)
-        if lemma:
-            value, pos, ud_file, ud_record = lemma
-            writer.lexeme(node, value, file, word_record, pos, rule=LEMMA_RULE,
-                          attributes={"basis": "unique_lemma_for_non_typo_ud_form", "ud_file": ud_file,
-                                      "ud_record": ud_record})
-            writer.evidence.append((node, "ud", ud_file, ud_record, LEMMA_RULE))
+        write_lemma_resolution(writer, node, resolution, file, word_record)
 
 
 def parenthetical_spans(text):

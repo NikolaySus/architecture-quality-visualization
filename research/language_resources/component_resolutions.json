@@ -1,0 +1,326 @@
+{
+  "version": "reviewed-component-links-v1",
+  "exclusions": [
+    {
+      "case": 8,
+      "source": "semontocor",
+      "snapshot": "03e5f711baafb149e697eb34eb04c66f0b307e9f5a9c5296061b6233fc5c7213",
+      "record": "2009/moroz_eskort_i_truby_zvezdy-auditory_5.svg",
+      "label": "Чулпан Хаматова",
+      "reason": "Имя собственное без опоры в крупнейшей компоненте",
+      "members": [
+        "09062ac33d3903f5b1d67c84a3d13600b12534a95d16b94fffddc7a01598a9e8",
+        "5ca83ac82a12391ba3fc8a4a6332d77edfd20060899418c4ad6354c7dbb4388a",
+        "6fcd86cf46d27d478c03558cc9da90dcbd20b3350358e15308ddae25d3b67a3c",
+        "93976519289132a774308e4f5afa77e199d4990e70f215fabc4d4df2d49fb338",
+        "97576a914cd2b3649905d00109f71ef69fc7ece54a09305eb61781557a1ad97d",
+        "b16afda09974a42295b11b596d293357f4237eb5216f22706900b11088686b9a",
+        "b2057edb554c0ca55fcb0dbaf82c1196b433c35bb7f53205148d0730390ed26c",
+        "e8a14c8c1dcd3b90fceb26ca55454c52f0a2c0334c9dfbeb4c170040714be6e0",
+        "f6bf49995ea6cc130f2e51f688fa908b9a74428239296894bc18a3bb3fdd1666"
+      ],
+      "edges": 11
+    },
+    {
+      "case": 9,
+      "source": "semontocor",
+      "snapshot": "03e5f711baafb149e697eb34eb04c66f0b307e9f5a9c5296061b6233fc5c7213",
+      "record": "2006/uroki_29.svg",
+      "label": "Sono Fede Rusi, Fede Rusi vero",
+      "reason": "Иноязычный фрагмент",
+      "members": [
+        "09a54c06068ffa5322ad1f0c3ec37a3d039815625d8b85a2fd648c2dfbcbf2f7",
+        "2a1220bc1659445c4aec0c6cfaf8e1d3dae897a366fcd58039478f515d0d8ade",
+        "3901273275b5f4687ed0734689f1866ce63846afe4bcb1af2ae9d19f5a5688be",
+        "3e8c98ba70ff7ab35f9035ec222543ed94d72de4918244bedf7d1d9c046b2265",
+        "8b633de6a64dee0cc773f06c05fa56195b1967ba2ed3c3fc3e5b2653a3824ae0",
+        "9419fe10f631f6250c5ab133394a435454796ccfd3ca90c5728f1efab67defb7",
+        "9488bedd38485368f0375fb21dcc79e819b38685b05270809ee1c1cf058f8ccf",
+        "f6546ce3853d7e1f2e14f66e5fa29119a8368d649f0e9b2a38f754a086476d11",
+        "f6f961ecfcbce3541e16345ca0d7db61a977252262e1b1921ae2547220a90cf1"
+      ],
+      "edges": 8
+    },
+    {
+      "case": 18,
+      "source": "semontocor",
+      "snapshot": "03e5f711baafb149e697eb34eb04c66f0b307e9f5a9c5296061b6233fc5c7213",
+      "record": "2006/uroki_57.svg",
+      "label": "Curioso scandalini",
+      "reason": "Иноязычный фрагмент",
+      "members": [
+        "1935338fc8ff52efa7efe85214599f59b5ddbd6b55f08aecf880806362d60c87",
+        "56a40095bb33a15a77623dbcf85200ba1717d14113ef9b70ef5e41976e791b5d",
+        "a21523d7f658850df27a7d288e311e62b1592ab67838057e46794c591ceb542b",
+        "b7fbf242513b2c6286c173b3a891255cf4ff4f8b410358078ba10dc403cea4ec",
+        "e4e3c87dfb934374543bbf7176f8d89d9cb16a067965e18a089b2cbcfdfae05d"
+      ],
+      "edges": 4
+    },
+    {
+      "case": 22,
+      "source": "ruwordnet",
+      "snapshot": "478a9ce7c57bedf7f779a695d9b13f90d47979c0fccdffaed2569b848f0b5d32",
+      "record": "141017-N",
+      "label": "МУРСИЯ",
+      "reason": "Имя собственное без опоры в крупнейшей компоненте",
+      "members": [
+        "3f5414103ab94e285c8b73ebb50e94e7f01a207ddcf5db0e571b9c98428ddd46",
+        "4ba380528937b8dfbd89863bed9d998246554c92eae1625e9431d9eb67de0631",
+        "a6e912d049195cd42d79bb0e93937762d0763461ba2ef758f2c9c1577b5bff9f",
+        "d18d625acdc55c254c1123184ad6641d2db2b1c21673f5b551ca82607f2ebdc5",
+        "e5a716d01f084a238ef525d6d148e6ac3387edc486a3a81da60cfe6d6e4b6d50"
+      ],
+      "edges": 4
+    }
+  ],
+  "bridges": [
+    {
+      "case": 11,
+      "source": "semontocor",
+      "file": "2009/moroz_eskort_i_truby_zvezdy-auditory_1.svg",
+      "record": "cluster_50",
+      "requires": [
+        "semontocor",
+        "ud"
+      ],
+      "basis": "Опубликованный фрагмент АУДИТОРЫ и роль StatutoryAuditorRole.",
+      "ud_evidence": {
+        "token": [
+          "ud",
+          "ud:ru_syntagrus",
+          "token",
+          "2009Auditory.xml_41/13"
+        ],
+        "file": "UD_Russian-SynTagRus/ru_syntagrus-ud-train-a.conllu",
+        "record": "2009Auditory.xml_41/token/13",
+        "form": "аудиторы",
+        "lemma": "аудитор"
+      },
+      "links": [
+        {
+          "subject": [
+            "semontocor",
+            "semontocor",
+            "surface_fragment",
+            "2009/moroz_eskort_i_truby_zvezdy-auditory_1.svg#cluster_50"
+          ],
+          "predicate": "lexical:lemma_match",
+          "object": [
+            null,
+            "lexicon:ru",
+            "lexeme",
+            "аудитор"
+          ],
+          "attributes": {
+            "lemma": "аудитор",
+            "pos": "NOUN",
+            "ud_file": "UD_Russian-SynTagRus/ru_syntagrus-ud-train-a.conllu",
+            "ud_record": "2009Auditory.xml_41/token/13",
+            "source_form": "АУДИТОРЫ"
+          }
+        }
+      ],
+      "snapshot": "03e5f711baafb149e697eb34eb04c66f0b307e9f5a9c5296061b6233fc5c7213"
+    },
+    {
+      "case": 16,
+      "source": "ruwordnet",
+      "file": "ruwordnet-2021.db",
+      "record": "synset:165788-N",
+      "requires": [
+        "ruwordnet"
+      ],
+      "basis": "Декупаж как техника декорирования поверхности вырезками.",
+      "links": [
+        {
+          "subject": [
+            "ruwordnet",
+            "ruwordnet",
+            "synset",
+            "165788-N"
+          ],
+          "predicate": "ruwordnet:related",
+          "object": [
+            "ruwordnet",
+            "ruwordnet",
+            "synset",
+            "112616-N"
+          ],
+          "attributes": {
+            "association": "decorative_technique_and_activity"
+          }
+        }
+      ],
+      "snapshot": "478a9ce7c57bedf7f779a695d9b13f90d47979c0fccdffaed2569b848f0b5d32",
+      "references": [
+        "https://resources.metmuseum.org/resources/metpublications/pdf/Cutting_up_Berchems_Watteaus_and_Audrans_The_Metropolitan_Museum_Journal_v_31_1996.pdf"
+      ]
+    },
+    {
+      "case": 17,
+      "source": "ruwordnet",
+      "file": "ruwordnet-2021.db",
+      "record": "synset:141019-N",
+      "requires": [
+        "ruwordnet"
+      ],
+      "basis": "Географическая связь региона и винного наименования Риоха с Испанией. Значение синсета открыто.",
+      "references": [
+        "https://www.spain.info/es/region/la-rioja-provincia/",
+        "https://riojawine.com/en-gb/the-designation/"
+      ],
+      "links": [
+        {
+          "subject": [
+            "ruwordnet",
+            "ruwordnet",
+            "synset",
+            "141019-N"
+          ],
+          "predicate": "ruwordnet:related",
+          "object": [
+            "ruwordnet",
+            "ruwordnet",
+            "synset",
+            "104026-N"
+          ],
+          "attributes": {
+            "association": "geographic",
+            "sense_unresolved": true
+          }
+        }
+      ],
+      "snapshot": "478a9ce7c57bedf7f779a695d9b13f90d47979c0fccdffaed2569b848f0b5d32"
+    },
+    {
+      "case": 21,
+      "source": "semontocor",
+      "file": "2008/drakony_1.svg",
+      "record": "main_fieldOfStudy_1",
+      "requires": [
+        "semontocor"
+      ],
+      "basis": "Исходное aboutness к Dragon #2 и описание драконов как класса в целевом графе.",
+      "links": [
+        {
+          "subject": [
+            "semontocor",
+            "semontocor",
+            "semantic_node",
+            "2008/drakony_1.svg#main_fieldOfStudy_1"
+          ],
+          "predicate": "soc:aboutness",
+          "object": [
+            "semontocor",
+            "semontocor",
+            "semantic_node",
+            "2008/drakony_7.svg#main_dragon_1"
+          ],
+          "attributes": {
+            "target_record": "2008/drakony_7.svg#main_dragon_1"
+          }
+        }
+      ],
+      "snapshot": "03e5f711baafb149e697eb34eb04c66f0b307e9f5a9c5296061b6233fc5c7213"
+    },
+    {
+      "case": 26,
+      "source": "framebank",
+      "file": "framebank/framebank_dict_cx.txt",
+      "record": "5354",
+      "requires": [
+        "framebank",
+        "ruwordnet"
+      ],
+      "basis": "Контекстуальное значение субстантивированного слова в конструкции FrameBank 17429.",
+      "entities": [
+        {
+          "ref": [
+            "framebank",
+            "review:components",
+            "sense",
+            "17429/selected-works/sense"
+          ],
+          "label": "избранное",
+          "attributes": {
+            "construction": "17429"
+          }
+        },
+        {
+          "ref": [
+            "framebank",
+            "review:components",
+            "synset",
+            "17429/selected-works/synset"
+          ],
+          "label": "ИЗБРАННЫЕ ПРОИЗВЕДЕНИЯ",
+          "attributes": {
+            "definition": "Сборник отобранных произведений автора.",
+            "construction": "17429"
+          }
+        }
+      ],
+      "links": [
+        {
+          "subject": [
+            "framebank",
+            "review:components",
+            "sense",
+            "17429/selected-works/sense"
+          ],
+          "predicate": "lexical:lemma_match",
+          "object": [
+            null,
+            "lexicon:ru",
+            "lexeme",
+            "избранное"
+          ],
+          "attributes": {
+            "lemma": "избранное",
+            "pos": "NOUN"
+          }
+        },
+        {
+          "subject": [
+            "framebank",
+            "review:components",
+            "sense",
+            "17429/selected-works/sense"
+          ],
+          "predicate": "ruwordnet:sense_of",
+          "object": [
+            "framebank",
+            "review:components",
+            "synset",
+            "17429/selected-works/synset"
+          ],
+          "attributes": {}
+        },
+        {
+          "subject": [
+            "framebank",
+            "review:components",
+            "synset",
+            "17429/selected-works/synset"
+          ],
+          "predicate": "ruwordnet:hypernym",
+          "object": [
+            "ruwordnet",
+            "ruwordnet",
+            "synset",
+            "114052-N"
+          ],
+          "attributes": {}
+        }
+      ],
+      "snapshot": "c2f1190023125e5b0c708b1c2f8be8b9c0c345929205cb0a680931d19d79d6e4",
+      "anchor": [
+        "framebank",
+        "framebank",
+        "construction",
+        "17429"
+      ]
+    }
+  ]
+}

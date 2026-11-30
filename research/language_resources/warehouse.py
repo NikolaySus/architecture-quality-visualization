@@ -13,7 +13,7 @@ from .storage import CATALOG, MODULE, atomic_json, digest_file, json_text, utc_n
 
 
 SCHEMA_VERSION = 2
-RULE_VERSION = "explicit-lexical-and-words-v8"
+RULE_VERSION = "explicit-lexical-and-words-v10"
 COMPONENT_RULE = "published-lemma-components-v1"
 SCHEMA = """
 PRAGMA journal_mode=DELETE;
@@ -143,7 +143,8 @@ class GraphWriter:
 def input_signature(workspace, snapshots=None):
     implementation = {name: digest_file(MODULE / name) for name in [
         "adapters.py", "warehouse.py", "text.py", "storage.py", "downloads.py",
-        "normalization.py", "semantic_normalization.json"]}
+        "normalization.py", "semantic_normalization.json", "lexical_resolutions.json",
+        "component_review.py", "component_resolutions.json"]}
     project = MODULE.parents[1]
     environment = {name: digest_file(project / name) for name in ["uv.lock", "pyproject.toml", ".python-version"]}
     environment.update({"python": list(sys.version_info[:3]), "sqlite": sqlite3.sqlite_version,
@@ -197,6 +198,7 @@ def rebuild(workspace, force=False):
     from .adapters import ADAPTERS
     from .text import WordIndex
     from .normalization import normalize
+    from .component_review import add_component_bridges, exclude_components, load_component_review
 
     with workspace.lock():
         signature, inputs = input_signature(workspace)
@@ -237,6 +239,7 @@ def rebuild(workspace, force=False):
                 input_connection.commit()
                 diagnostics["sources"][source] = {"counts": dict(writer.counts), "skipped_keys": writer.skipped_keys}
             diagnostics["ud_word_index"] = word_index.summary() if word_index else None
+            diagnostics["lexical_resolutions"] = word_index.decision_summary() if word_index else None
             print("ETL diagnostics " + json_text(diagnostics), flush=True)
             input_connection.close()
             connection.execute("ATTACH DATABASE ? AS staging", (str(input_database),))
@@ -277,8 +280,15 @@ def rebuild(workspace, force=False):
                 CREATE INDEX relation_object ON fact_relation(object_id,predicate);
                 CREATE INDEX relation_source ON fact_relation(source,predicate);
             """)
+            print("ETL reviewed component exclusions", flush=True)
+            component_review = load_component_review()
+            excluded = exclude_components(connection, component_review, inputs["snapshots"])
             print("ETL semantic normalization", flush=True)
             diagnostics["semantic_normalization"] = normalize(connection)
+            print("ETL reviewed component bridges", flush=True)
+            bridges = add_component_bridges(connection, component_review, inputs["snapshots"])
+            diagnostics["component_review"] = {"version": component_review["version"],
+                                               "excluded": excluded, "bridges": bridges}
             connection.commit()
             print("ETL text search", flush=True)
             connection.executescript("""

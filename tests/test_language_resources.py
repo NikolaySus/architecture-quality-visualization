@@ -189,6 +189,294 @@ def test_ud_word_index_keeps_ambiguity_and_yo_distinction():
     assert [match.group() for match in word_matches("Все\u0308-таки, всё!")] == ["Все\u0308-таки", "всё"]
 
 
+@pytest.mark.parametrize("reverse", [False, True])
+def test_reviewed_lemma_is_scoped_and_has_order_independent_clean_evidence(reverse):
+    from research.language_resources.text import WordIndex, load_lexical_resolutions
+
+    version, decisions = load_lexical_resolutions()
+    key = ("amr", "amr", "14387:ru-RU/word/9:14")
+    choice = decisions[key]
+    index = WordIndex((version, {key: choice}))
+    observations = [("ряд", "NOUN", "noun.conllu", "1", False),
+                    ("рядом", "ADV", "z.conllu", "2", False),
+                    ("рядом", "ADV", "a.conllu", "3", False),
+                    ("рядом", "NOUN", "0-typo.conllu", "4", True)]
+    for lemma, pos, file, record, typo in reversed(observations) if reverse else observations:
+        index.observe("рядом", lemma, pos, file, record, typo=typo)
+    assert index.lookup("рядом") is None
+    assert index.reason("рядом") == "ambiguous_form"
+    result = index.resolve("рядом", *key, choice["expected_text"])
+    assert result["value"] == ("рядом", "ADV", "a.conllu", "3")
+    assert result["reason"] == "reviewed_lemma"
+    assert result["decision"] == {**choice, "version": version, "status": "applied"}
+    assert index.decision_summary()["decisions"][0]["status"] == "applied"
+    for other_key in [("semontocor", *key[1:]), (key[0], "other", key[2]), (*key[:2], "other/word/9:14")]:
+        assert index.resolve("рядом", *other_key, choice["expected_text"]) == {
+            "value": None, "reason": "ambiguous_form", "decision": None}
+    for form, text in [("рядом", "изменённый текст"), ("рядами", choice["expected_text"])]:
+        assert index.resolve(form, *key, text)["decision"]["status"] == "context_mismatch"
+    missing = WordIndex((version, {key: choice}))
+    missing.observe("рядом", "ряд", "NOUN", "ud.conllu", "1")
+    missing.observe("рядом", "рядом", "ADV", "ud.conllu", "2", typo=True)
+    result = missing.resolve("рядом", *key, choice["expected_text"])
+    assert result["value"] is None
+    assert result["reason"] == "reviewed_lemma_unavailable"
+    assert result["decision"]["status"] == "ud_support_missing"
+
+
+@pytest.mark.parametrize("reverse", [False, True])
+def test_reviewed_published_lemma_support_uses_other_forms_only_with_scoped_choice(reverse):
+    from research.language_resources.text import REVIEWED_LEMMA_RULE, WordIndex, load_lexical_resolutions
+
+    version, decisions = load_lexical_resolutions()
+    key = ("amr", "amr", "6636:ru-RU/word/0:8")
+    choice = decisions[key]
+    index = WordIndex((version, {key: choice}))
+    observations = [("Обменный", "обменный", "b.conllu", "1", False),
+                    ("обменного", "обменный", "a.conllu", "2", False),
+                    ("обменных", "обменный", "c.conllu", "3", False),
+                    ("обменные", "обменный", "0-typo.conllu", "4", True)]
+    for form, lemma, file, record, typo in reversed(observations) if reverse else observations:
+        index.observe(form, lemma, "ADJ", file, record, typo=typo)
+    result = index.resolve("обменные", *key, choice["expected_text"])
+    assert result["value"] == ("обменный", "ADJ", "a.conllu", "2")
+    assert result["ud_form"] == "обменного"
+    assert result["lemma_status"] == "reviewed_lemma"
+    assert result["decision"] == {**choice, "version": REVIEWED_LEMMA_RULE, "status": "applied"}
+    assert index.lookup("обменные") is None
+    assert index.reason("обменные") == "typo_only"
+    other = index.resolve("обменные", "amr", "amr", "other/word/0:8", choice["expected_text"])
+    assert other == {"value": None, "reason": "typo_only", "decision": None}
+    mismatch = index.resolve("обменные", *key, choice["expected_text"] + "!")
+    assert mismatch["value"] is None and mismatch["decision"]["status"] == "context_mismatch"
+    assert "lemma_status" not in mismatch
+    missing = WordIndex((version, {key: choice}))
+    missing.observe("Обменный", "обменный", "ADJ", "ud.conllu", "1", typo=True)
+    missing.observe("обмённого", "обмённый", "ADJ", "ud.conllu", "2")
+    result = missing.resolve("обменные", *key, choice["expected_text"])
+    assert result["value"] is None and result["decision"]["status"] == "ud_support_missing"
+
+
+def test_lexical_resolution_catalog_validation_and_yo(tmp_path):
+    from research.language_resources.text import WordIndex, load_lexical_resolutions
+
+    choice = {"id": "test", "source": "amr", "namespace": "amr", "local_id": "1/word/0:3",
+              "form": "всё", "lemma": "всё", "expected_text": "всё"}
+    path = tmp_path / "decisions.json"
+    write(path, json.dumps({"version": "test-v1", "decisions": [choice]}, ensure_ascii=False))
+    index = WordIndex(load_lexical_resolutions(path))
+    index.observe("все", "весь", "DET", "ud.conllu", "1")
+    result = index.resolve("всё", "amr", "amr", choice["local_id"], "всё")
+    assert result["value"] is None and result["reason"] == "reviewed_lemma_unavailable"
+    index.observe("всё", "всё", "PRON", "ud.conllu", "2")
+    assert index.resolve("всё", "amr", "amr", choice["local_id"], "всё")["value"][0] == "всё"
+    for changes in [{"decisions": [choice, choice]}, {"version": ""},
+                    {"decisions": [{**choice, "form": " "}]},
+                    {"decisions": [{**choice, "lemma": "_"}]},
+                    {"decisions": [{**choice, "ud_support": "unknown"}]}]:
+        write(path, json.dumps({"version": "test-v1", "decisions": [choice], **changes}, ensure_ascii=False))
+        with pytest.raises(ValueError):
+            load_lexical_resolutions(path)
+
+
+def test_reviewed_lemma_rebuild_provenance_scope_and_replay(tmp_path):
+    from research.language_resources.storage import digest_file
+    from research.language_resources.warehouse import input_signature
+
+    sources = make_sources(tmp_path / "inputs")
+    ud_file = "ru_reviewed-ud-test.conllu"
+    write(sources["ud"] / ud_file, """# sent_id = reviewed
+# text = рядом рядом
+1	рядом	ряд	NOUN	_	_	0	root	_	_
+2	рядом	рядом	ADV	_	_	1	advmod	_	_
+
+""")
+    rows = []
+    for identifier in ["14387", "14388"]:
+        rows.append({"id": identifier, "locale": "ru-RU", "utt": "кострома рядом с иркутском",
+                     "annot_utt": "кострома рядом с иркутском"})
+    write(sources["amr"] / "ru-RU.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+    english = [{"id": row["id"], "locale": "en-US", "utt": "nearby", "annot_utt": "nearby",
+                "raw_amr": "(n / near)"} for row in rows]
+    for name in ["massive_amr.jsonl", "en-US.jsonl"]:
+        write(sources["amr"] / name, "".join(json.dumps(row) + "\n" for row in english))
+    workspace = Workspace(tmp_path / "work")
+    for source, directory in sources.items():
+        pipeline.import_local(workspace, source, directory, complete=True)
+    before = {source: inventory(workspace.snapshot(source)[0] / "payload") for source in CATALOG}
+    first = rebuild(workspace)
+    signature, inputs = input_signature(workspace)
+    assert signature == first["signature"]
+    assert inputs["implementation"]["lexical_resolutions.json"] == digest_file(MODULE / "lexical_resolutions.json")
+    with queries.connect(workspace.database()) as connection:
+        words = connection.execute("""
+          SELECT * FROM entity WHERE source='amr' AND kind='word_occurrence' AND label='рядом'
+          ORDER BY local_id
+        """).fetchall()
+        assert len(words) == 2
+        selected, other = words
+        attrs = json.loads(selected["attributes"])
+        assert selected["local_id"] == "14387:ru-RU/word/9:14"
+        assert attrs["lemma_status"] == "ud_form" and attrs["lemma_reason"] == "reviewed_lemma"
+        assert attrs["lexical_decision"]["id"] == "amr-14387-ryadom"
+        assert json.loads(other["attributes"])["lemma_reason"] == "ambiguous_form"
+        assert not connection.execute("SELECT 1 FROM fact_relation WHERE subject_id=? AND predicate='lexical:lemma_match'",
+                                      (other["id"],)).fetchone()
+        edge = connection.execute("""
+          SELECT f.*,l.label FROM fact_relation f JOIN entity l ON l.id=f.object_id
+          WHERE f.subject_id=? AND f.predicate='lexical:lemma_match'
+        """, (selected["id"],)).fetchone()
+        assert edge["label"] == "рядом" and edge["rule"] == "reviewed-ud-lemma-v1"
+        edge_attrs = json.loads(edge["attributes"])
+        assert edge_attrs["lexical_decision"] == attrs["lexical_decision"]
+        assert edge_attrs["ud_file"] == ud_file and edge_attrs["ud_record"] == "reviewed/token/2"
+        assert (edge["source"], edge["file"], edge["record"]) == ("amr", "ru-RU.jsonl", "1/word/9:14")
+        evidence = queries.entity_card(workspace.database(), selected["id"])["evidence"]
+        assert {item["source"] for item in evidence} == {"amr", "ud"}
+        assert any(item["source"] == "ud" and item["record"] == "reviewed/token/2" for item in evidence)
+        native = connection.execute("""
+          SELECT l.label FROM entity t JOIN fact_relation f ON f.subject_id=t.id
+          JOIN entity l ON l.id=f.object_id WHERE t.source='ud' AND t.local_id='reviewed/1'
+            AND f.predicate='lexical:lemma_match'
+        """).fetchone()
+        assert native[0] == "ряд"
+        assert not connection.execute("PRAGMA foreign_key_check").fetchall()
+    assert first["diagnostics"]["sources"]["amr"]["counts"]["lexical_decision_applied"] == 1
+    assert rebuild(workspace)["skipped"]
+    repeated = rebuild(workspace, force=True)
+    assert repeated["fingerprints"] == first["fingerprints"]
+    assert {source: inventory(workspace.snapshot(source)[0] / "payload") for source in CATALOG} == before
+    rows[0]["utt"] += "!"
+    write(sources["amr"] / "ru-RU.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+    pipeline.import_local(workspace, "amr", sources["amr"], complete=True)
+    updated = rebuild(workspace)
+    assert updated["diagnostics"]["sources"]["amr"]["counts"]["lexical_decision_context_mismatch"] == 1
+    with queries.connect(workspace.database()) as connection:
+        assert not connection.execute("SELECT 1 FROM fact_relation WHERE rule='reviewed-ud-lemma-v1'").fetchone()
+    write(sources["amr"] / "ru-RU.jsonl", json.dumps(rows[1], ensure_ascii=False) + "\n")
+    pipeline.import_local(workspace, "amr", sources["amr"], complete=True)
+    removed = rebuild(workspace)
+    assert removed["diagnostics"]["lexical_resolutions"]["decisions"][0]["status"] == "not_observed"
+    with queries.connect(workspace.database()) as connection:
+        assert not connection.execute("SELECT 1 FROM entity WHERE id=?", (selected["id"],)).fetchone()
+
+
+@pytest.mark.parametrize("local_id,selected_pos,alternatives", [
+    ("2008/olenina_66.svg/word/13:16", "PART", [("нормальный", "ADJ"), ("не", "PART")]),
+    ("2012/on_boitsya_konkurentsii_39.svg/word/33:38", "ADJ", [("гот", "NOUN")]),
+])
+def test_reviewed_semontocor_lemma_is_scoped_and_preserves_provenance(tmp_path, local_id, selected_pos, alternatives):
+    from research.language_resources.text import load_lexical_resolutions
+
+    _, decisions = load_lexical_resolutions()
+    choice = decisions[("semontocor", "semontocor", local_id)]
+    sources = make_sources(tmp_path / "inputs")
+    ud_file = "ru_reviewed-ud-test.conllu"
+    form = choice["form"]
+    tokens = [f"1\t{form}\t{choice['lemma']}\t{selected_pos}\t_\t_\t0\troot\t_\t_"]
+    tokens.extend(f"{index}\t{form}\t{lemma}\t{pos}\t_\t_\t1\tdep\t_\t_"
+                  for index, (lemma, pos) in enumerate(alternatives, 2))
+    write(sources["ud"] / ud_file, "# sent_id = reviewed\n" + "\n".join(tokens) + "\n\n")
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg">
+      <g class="graph"><text>{choice['expected_text']}</text>
+        <g class="cluster"><title>selected</title><text>{form}</text></g>
+        <g class="node"><title>concept</title><text>Concept #1</text></g>
+      </g></svg>"""
+    target_file = local_id.rsplit("/word/", 1)[0]
+    for file in [target_file, "unreviewed.svg"]:
+        write(sources["semontocor"] / file, svg)
+    workspace = Workspace(tmp_path / "work")
+    for source in ["ud", "semontocor"]:
+        pipeline.import_local(workspace, source, sources[source], complete=True)
+    before = {source: inventory(workspace.snapshot(source)[0] / "payload") for source in workspace.active()}
+    first = rebuild(workspace)
+    with queries.connect(workspace.database()) as connection:
+        words = connection.execute("""
+          SELECT w.*,l.label AS lemma,f.rule,f.file,f.record,f.attributes AS link_attributes
+          FROM entity w LEFT JOIN fact_relation f ON f.subject_id=w.id AND f.predicate='lexical:lemma_match'
+          LEFT JOIN entity l ON l.id=f.object_id
+          WHERE w.source='semontocor' AND w.kind='word_occurrence' AND w.label=?
+          ORDER BY w.local_id
+        """, (form,)).fetchall()
+        assert len(words) == 2
+        selected, other = words
+        attrs = json.loads(selected["attributes"])
+        assert selected["local_id"] == choice["local_id"]
+        assert selected["lemma"] == choice["lemma"] and selected["rule"] == "reviewed-ud-lemma-v1"
+        assert selected["file"] == target_file and selected["record"]
+        assert attrs["lemma_reason"] == "reviewed_lemma"
+        assert attrs["lexical_decision"]["id"] == choice["id"]
+        link = json.loads(selected["link_attributes"])
+        assert link["lexical_decision"] == attrs["lexical_decision"]
+        assert link["ud_file"] == ud_file and link["ud_record"] == "reviewed/token/1"
+        assert link["pos"] == selected_pos
+        assert other["lemma"] is None and json.loads(other["attributes"])["lemma_reason"] == "ambiguous_form"
+        evidence = queries.entity_card(workspace.database(), selected["id"])["evidence"]
+        assert {item["source"] for item in evidence} == {"semontocor", "ud"}
+        assert not connection.execute("PRAGMA foreign_key_check").fetchall()
+    assert first["diagnostics"]["sources"]["semontocor"]["counts"]["lexical_decision_applied"] == 1
+    assert rebuild(workspace)["skipped"]
+    repeated = rebuild(workspace, force=True)
+    assert repeated["fingerprints"] == first["fingerprints"]
+    assert {source: inventory(workspace.snapshot(source)[0] / "payload") for source in workspace.active()} == before
+
+
+def test_reviewed_published_lemma_rebuild_provenance_and_replay(tmp_path):
+    from research.language_resources.text import REVIEWED_LEMMA_RULE, load_lexical_resolutions
+
+    _, decisions = load_lexical_resolutions()
+    choice = decisions[("amr", "amr", "6636:ru-RU/word/0:8")]
+    sources = make_sources(tmp_path / "inputs")
+    ud_file = "ru_reviewed-ud-test.conllu"
+    write(sources["ud"] / ud_file, """# sent_id = published
+# text = Обменный обменных
+1	Обменный	обменный	ADJ	_	_	0	root	_	_
+2	обменных	обменный	ADJ	_	_	1	dep	_	_
+
+""")
+    russian = [{"id": identifier, "utt": choice["expected_text"], "annot_utt": choice["expected_text"]}
+               for identifier in ["6636", "6637"]]
+    english = [{"id": row["id"], "locale": "en-US", "utt": "exchange rates", "annot_utt": "exchange rates",
+                "raw_amr": "(e / exchange-01)"} for row in russian]
+    write(sources["amr"] / "ru-RU.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in russian))
+    for name in ["massive_amr.jsonl", "en-US.jsonl"]:
+        write(sources["amr"] / name, "".join(json.dumps(row) + "\n" for row in english))
+    workspace = Workspace(tmp_path / "work")
+    for source in ["ud", "amr"]:
+        pipeline.import_local(workspace, source, sources[source], complete=True)
+    before = {source: inventory(workspace.snapshot(source)[0] / "payload") for source in workspace.active()}
+    first = rebuild(workspace)
+    with queries.connect(workspace.database()) as connection:
+        words = connection.execute("""
+          SELECT w.*,l.label AS lemma,f.rule,f.file,f.record,f.attributes AS link_attributes
+          FROM entity w LEFT JOIN fact_relation f ON f.subject_id=w.id AND f.predicate='lexical:lemma_match'
+          LEFT JOIN entity l ON l.id=f.object_id
+          WHERE w.source='amr' AND w.kind='word_occurrence' AND w.label='обменные' ORDER BY w.local_id
+        """).fetchall()
+        assert len(words) == 2
+        selected, other = words
+        attrs = json.loads(selected["attributes"])
+        assert selected["local_id"] == choice["local_id"]
+        assert attrs["lemma_status"] == "reviewed_lemma" and attrs["lemma_reason"] == "reviewed_lemma"
+        assert attrs["lexical_decision"]["lemma"] == "Обменный"
+        assert selected["lemma"] == "обменный" and selected["rule"] == REVIEWED_LEMMA_RULE
+        assert (selected["file"], selected["record"]) == ("ru-RU.jsonl", "1/word/0:8")
+        link = json.loads(selected["link_attributes"])
+        assert link["basis"] == "user_selected_published_ud_lemma"
+        assert link["ud_form"] == "Обменный"
+        assert (link["ud_file"], link["ud_record"]) == (ud_file, "published/token/1")
+        assert other["lemma"] is None and json.loads(other["attributes"])["lemma_reason"] == "absent_form"
+        evidence = queries.entity_card(workspace.database(), selected["id"])["evidence"]
+        assert any(item["source"] == "ud" and item["record"] == "published/token/1"
+                   and item["rule"] == REVIEWED_LEMMA_RULE for item in evidence)
+        assert not connection.execute("PRAGMA foreign_key_check").fetchall()
+    assert first["diagnostics"]["sources"]["amr"]["counts"]["lexical_decision_applied"] == 1
+    assert rebuild(workspace)["skipped"]
+    repeated = rebuild(workspace, force=True)
+    assert repeated["fingerprints"] == first["fingerprints"]
+    assert {source: inventory(workspace.snapshot(source)[0] / "payload") for source in workspace.active()} == before
+
+
 @pytest.mark.parametrize("typo_first", [True, False])
 def test_ud_word_index_excludes_typos_regardless_of_order(typo_first):
     from research.language_resources.text import WordIndex
