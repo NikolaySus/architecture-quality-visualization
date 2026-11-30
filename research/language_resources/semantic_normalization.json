@@ -10,6 +10,7 @@
     "location": "core:location",
     "manner": "core:manner",
     "name": "core:name",
+    "part": "core:part",
     "path": "core:path",
     "poss": "core:possessor",
     "purpose": "core:purpose",
@@ -648,6 +649,20 @@
     "TopicOfSpeech": "Topic",
     "TopicOfThought": "Topic"
   },
+  "ruwordnet": {
+    "composition": {
+      "endpoint_kind": "sense",
+      "inverse": true,
+      "level": "lexical_sense",
+      "predicate": "lexical:has_sense_component"
+    },
+    "meronymy": {
+      "endpoint_kind": "synset",
+      "inverse": true,
+      "level": "synset",
+      "predicate": "ruwordnet:has_meronym"
+    }
+  },
   "semontocor": {
     "after": {
       "inverse": true,
@@ -816,7 +831,7 @@
     },
     "hasPart": {
       "inverse": false,
-      "predicate": "soc:part",
+      "predicate": "core:part",
       "role": null
     },
     "hasPrecondition": {
@@ -1076,7 +1091,7 @@
     },
     "isPartOf": {
       "inverse": true,
-      "predicate": "soc:part",
+      "predicate": "core:part",
       "role": null
     },
     "isPreconditionOf": {
@@ -1185,5 +1200,5 @@
       "role": null
     }
   },
-  "version": "semantic-unification-v4"
+  "version": "semantic-unification-v5"
 }

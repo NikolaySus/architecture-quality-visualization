@@ -252,6 +252,7 @@ def normalize(connection, rules=None):
     connection.row_factory = sqlite3.Row
     predicates = ["semontocor:" + key for key in rules["semontocor"]]
     predicates.extend("amr:" + key for key in rules["amr"])
+    predicates.extend("ruwordnet:" + key for key in rules["ruwordnet"])
     predicates.append("framebank:Role")
     placeholders = ",".join("?" for _ in predicates)
     connection.execute(f"CREATE TEMP TABLE normalization_input AS SELECT * FROM fact_relation WHERE predicate IN ({placeholders})", predicates)
@@ -309,6 +310,9 @@ def normalize(connection, rules=None):
                 {"level": "text_graph", "context_id": context_id, "locale": locale,
                  "context_kind": "question" if context_id in question_contexts else "source_annotation",
                  "question_variables": sorted(question_contexts.get(context_id, []))})
+        elif source == "ruwordnet":
+            mapping = rules["ruwordnet"][name]
+            normalizer.semantic_relation(original, mapping, {"level": mapping["level"]})
         else:
             normalizer.framebank_role(original, labels[original["object_id"]],
                 owners[(original["subject_id"], original["file"], original["record"])])
@@ -355,6 +359,19 @@ def normalize(connection, rules=None):
         AND e.id IS NULL LIMIT 1
     """).fetchone():
         raise ValueError("Normalized assertion references a missing context")
+    part_endpoint_kinds = {"core:part": "semantic_node", **{
+        mapping["predicate"]: mapping["endpoint_kind"] for mapping in rules["ruwordnet"].values()
+    }}
+    part_predicates = ",".join("?" for _ in part_endpoint_kinds)
+    for row in connection.execute(f"""
+      SELECT DISTINCT f.predicate,s.kind AS subject_kind,o.kind AS object_kind
+      FROM normalization_fact_relation f
+      JOIN entity s ON s.id=f.subject_id JOIN entity o ON o.id=f.object_id
+      WHERE f.predicate IN ({part_predicates})
+    """, tuple(part_endpoint_kinds)):
+        expected = part_endpoint_kinds[row["predicate"]]
+        if row["subject_kind"] != expected or row["object_kind"] != expected:
+            raise ValueError(f"Unexpected endpoint kind for {row['predicate']}")
     after = connection.execute("SELECT count(*) FROM fact_relation").fetchone()[0]
     original_count = connection.execute("SELECT count(*) FROM original_fact_relation").fetchone()[0]
     if original_count != before:
@@ -377,7 +394,8 @@ def normalize(connection, rules=None):
               "framebank_projection": rules["framebank_projection"],
               "validation": {"input_coverage": "pass", "original_assertion_count": "pass",
                              "original_assertion_values": "pass", "output_origins": "pass",
-                             "context_references": "pass", "metaphor_qualifiers": "pass"}}
+                             "context_references": "pass", "metaphor_qualifiers": "pass",
+                             "composition_and_part_endpoint_kinds": "pass"}}
     connection.executescript("""
       DROP TABLE normalization_input;
       DROP TABLE normalization_owner;

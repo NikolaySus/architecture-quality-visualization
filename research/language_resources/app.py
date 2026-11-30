@@ -189,7 +189,10 @@ def main():
         limits = st.columns(2)
         node_limit = limits[0].number_input("Предел узлов", min_value=1, value=200, step=1, key="graph_node_limit")
         edge_limit = limits[1].number_input("Предел связей", min_value=1, value=5000, step=1, key="graph_edge_limit")
-        graph = queries.neighborhood(database, entity_id, depth=depth, limit=node_limit, edge_limit=edge_limit)
+        relation_family = st.selectbox("Категория связей", [None, *queries.RELATION_FAMILIES],
+                                       format_func=lambda value: value or "Все")
+        graph = queries.neighborhood(database, entity_id, depth=depth, limit=node_limit, edge_limit=edge_limit,
+                                     relation_family=relation_family)
         st.caption(f"Узлов {len(graph['nodes'])} · связей {len(graph['edges'])} · корень выделен оранжевым. "
                    "Нажмите на вершину, чтобы скопировать идентификатор объекта.")
         if graph["truncated"]:

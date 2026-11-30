@@ -83,7 +83,15 @@ def entity_card(database, entity_id, limit=200):
         return result
 
 
-def neighborhood(database, root, depth=1, limit=200, edge_limit=5000):
+RELATION_FAMILIES = {
+    "Лексический состав": ("lexical:has_component", "lexical:has_sense_component", "ruwordnet:composition"),
+    "Часть–целое": ("core:part", "ruwordnet:has_meronym", "soc:part", "amr:part", "ruwordnet:meronymy"),
+}
+
+
+def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_family=None):
+    predicates = RELATION_FAMILIES[relation_family] if relation_family else ()
+    predicate_filter = " AND predicate IN (" + ",".join("?" for _ in predicates) + ")" if predicates else ""
     if not 1 <= depth <= 3 or limit < 1 or edge_limit < 1:
         raise ValueError("Graph depth must be 1..3 and node/edge limits must be positive")
     with connect(database) as connection:
@@ -97,9 +105,9 @@ def neighborhood(database, root, depth=1, limit=200, edge_limit=5000):
             node, level = frontier.popleft()
             if level >= depth:
                 continue
-            candidates = connection.execute("""
-              SELECT * FROM fact_relation WHERE subject_id=? OR object_id=? LIMIT ?
-            """, (node, node, edge_limit + 1))
+            candidates = connection.execute(
+                "SELECT * FROM fact_relation WHERE (subject_id=? OR object_id=?)"
+                + predicate_filter + " LIMIT ?", (node, node, *predicates, edge_limit + 1))
             for candidate in candidates:
                 if candidate["id"] in edges:
                     continue

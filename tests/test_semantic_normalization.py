@@ -482,6 +482,95 @@ def test_temporal_inverses_and_subevents_preserve_direction_context_and_replay(t
     assert {source: inventory(workspace.snapshot(source)[0] / "payload") for source in CATALOG} == snapshots
 
 
+def test_composition_and_part_normalization_preserves_levels_and_origins(tmp_path, monkeypatch):
+    from streamlit.testing.v1 import AppTest
+
+    sources = make_sources(tmp_path / "inputs")
+    with sqlite3.connect(sources["ruwordnet"] / "ruwordnet-2021.db") as connection:
+        connection.executescript("""
+          CREATE TABLE composition_relation(word_id TEXT REFERENCES sense(id),phrase_id TEXT REFERENCES sense(id));
+          CREATE TABLE meronymy_relation(meronym_id TEXT REFERENCES synset(id),holonym_id TEXT REFERENCES synset(id));
+          INSERT INTO synset VALUES('whole','человек','человек','N');
+          INSERT INTO sense VALUES('phrase','язык язык','язык язык','language');
+          INSERT INTO composition_relation VALUES('sense-2','phrase');
+          INSERT INTO meronymy_relation VALUES('organ','whole');
+        """)
+    write(sources["semontocor"] / "example.svg", """<svg xmlns="http://www.w3.org/2000/svg">
+      <g class="graph"><text>Рука как часть тела.</text>
+        <g class="node"><title>whole</title><text>Body #1</text></g>
+        <g class="node"><title>part</title><text>Hand #2</text></g>
+        <g class="edge" id="a"><title>whole-&gt;part</title><text>hasPart</text></g>
+        <g class="edge" id="b"><title>part-&gt;whole</title><text>isPartOf</text></g>
+      </g></svg>""")
+    path = sources["amr"] / "massive_amr.jsonl"
+    amr = json.loads(path.read_text(encoding="utf-8"))
+    amr["raw_amr"] = "(e / engine :part-of (c / car) :consist-of (m / metal))"
+    write(path, json.dumps(amr, ensure_ascii=False) + "\n")
+    workspace = Workspace(tmp_path / "work")
+    for source, directory in sources.items():
+        pipeline.import_local(workspace, source, directory, complete=True)
+
+    generation = rebuild(workspace)
+    database = workspace.database()
+    with queries.connect(database) as connection:
+        rows = connection.execute("""
+          SELECT f.*, a.kind AS from_kind, b.kind AS to_kind, a.local_id AS from_key, b.local_id AS to_key,
+                 s.predicate AS original_predicate, s.subject_id AS original_subject, s.object_id AS original_object,
+                 s.file AS original_file, s.record AS original_record
+          FROM fact_relation f JOIN relation_origin r ON r.relation_id=f.id
+          JOIN original_fact_relation s ON s.id=r.source_relation_id
+          JOIN entity a ON a.id=f.subject_id JOIN entity b ON b.id=f.object_id
+          WHERE f.predicate IN ('lexical:has_sense_component','ruwordnet:has_meronym','core:part')
+        """).fetchall()
+        assert len(rows) == len({row["id"] for row in rows}) == 6
+        assert {row["original_predicate"] for row in rows} == {
+            "ruwordnet:composition", "ruwordnet:meronymy", "amr:part", "semontocor:hasPart", "semontocor:isPartOf"}
+        for row in rows:
+            metadata = json.loads(row["attributes"])["normalization"]
+            original = row["original_subject"], row["original_object"]
+            inverse = row["original_predicate"] in {"ruwordnet:composition", "ruwordnet:meronymy", "semontocor:isPartOf"}
+            assert metadata["inverted"] is inverse
+            assert (row["subject_id"], row["object_id"]) == (original[::-1] if inverse else original)
+            assert (row["file"], row["record"]) == (row["original_file"], row["original_record"])
+            assert metadata["original_subject"] == original[0]
+            if row["source"] == "semontocor":
+                assert metadata["communicative_anchor"] == original[0]
+            if row["predicate"] == "core:part":
+                assert row["from_kind"] == row["to_kind"] == "semantic_node"
+                assert metadata["level"] == "text_graph" and metadata["context_id"]
+            elif row["predicate"] == "ruwordnet:has_meronym":
+                assert row["from_kind"] == row["to_kind"] == metadata["level"] == "synset"
+                assert (row["from_key"], row["to_key"]) == ("whole", "organ")
+            else:
+                assert row["from_kind"] == row["to_kind"] == "sense"
+                assert metadata["level"] == "lexical_sense" and "position" not in metadata
+                assert (row["from_key"], row["to_key"]) == ("phrase", "sense-2")
+        assert all(row["from_key"].endswith("/c") and row["to_key"].endswith("/e")
+                   for row in rows if row["source"] == "amr")
+        assert connection.execute("SELECT count(*) FROM fact_relation WHERE predicate='amr:consist-of'").fetchone()[0] == 2
+        composition = connection.execute("""
+          SELECT f.* FROM fact_relation f JOIN entity a ON a.id=f.subject_id
+          WHERE f.predicate='lexical:has_component' AND a.label='язык язык'
+        """).fetchall()
+        assert len(composition) == 2 and len({row["object_id"] for row in composition}) == 1
+        assert {json.loads(row["attributes"])["position"] for row in composition} == {0, 1}
+
+    for predicate, family in [("lexical:has_sense_component", "Лексический состав"),
+                              ("ruwordnet:has_meronym", "Часть–целое"), ("core:part", "Часть–целое")]:
+        expected = next(row for row in rows if row["predicate"] == predicate)
+        graph = queries.neighborhood(database, expected["subject_id"], relation_family=family)
+        assert expected["id"] in {edge["id"] for edge in graph["edges"]}
+        assert {edge["predicate"] for edge in graph["edges"]} == {predicate}
+    monkeypatch.setenv("LANGUAGE_RESOURCES_HOME", str(workspace.root))
+    app = AppTest.from_file(str(normalization.RULES_FILE.with_name("app.py")), default_timeout=30).run()
+    app.sidebar.radio[0].set_value("Граф").run()
+    app.text_input[0].set_value(expected["subject_id"]).run()
+    app.selectbox[0].set_value("Часть–целое").run()
+    assert not app.exception
+    assert any("Узлов 2" in caption.value for caption in app.caption)
+    assert rebuild(workspace, force=True)["fingerprints"] == generation["fingerprints"]
+
+
 def test_input_changes_during_build_prevent_publication(tmp_path, monkeypatch):
     import research.language_resources.warehouse as warehouse
 
