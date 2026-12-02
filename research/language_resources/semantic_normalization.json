@@ -3,6 +3,7 @@
     "age": "core:age",
     "beneficiary": "core:beneficiary",
     "cause": "core:cause",
+    "condition": "core:condition",
     "degree": "core:degree",
     "duration": "core:duration",
     "frequency": "core:frequency",
@@ -45,6 +46,14 @@
     "TopicOfThought": "topic"
   },
   "framebank_projection": "role_assignment_and_slot_edges",
+  "framebank_condition": {
+    "annotation_type": "Circum",
+    "forms": {
+      "CL": "^(?:(?:а|и) )?(?:если|ежели|коли) (?=\\w)",
+      "если + CL": "^(?:(?:а|и) )?если (?=\\w)",
+      "в + случае + Sgen": "^в случае (?=\\w)"
+    }
+  },
   "framebank_role_grammar": {
     "conjunction_dashes": ["-", "–", "—"],
     "metaphor_prefixes": ["метафорический "],
@@ -1200,5 +1209,5 @@
       "role": null
     }
   },
-  "version": "semantic-unification-v5"
+  "version": "semantic-unification-v6"
 }

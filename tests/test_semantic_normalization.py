@@ -571,6 +571,72 @@ def test_composition_and_part_normalization_preserves_levels_and_origins(tmp_pat
     assert rebuild(workspace, force=True)["fingerprints"] == generation["fingerprints"]
 
 
+def test_condition_projection_keeps_scope_levels_and_original_records(tmp_path):
+    sources = make_sources(tmp_path / "inputs")
+    write(sources["framebank"] / "framebank_anno_ex_circ.txt",
+          "ConstrIndex\tExIndex\tPlaceC\tRole\tType\tForm\tPhrase\n"
+          "1\t10\t1\tусловие\tCircum\tесли + CL\tЕсли будет время\n"
+          "1\t10\t2\tусловие\tCircum\tв + случае + Sgen\tв случае опоздания\n"
+          "1\t10\t3\tусловие\tModal\tCONJ\tкак если бы\n"
+          "1\t10\t4\tусловие\tCircum\tв + Sloc\tв лунном свете\n"
+          "1\t10\t5\tусловие\tCircum\tCL\tесли\n"
+          "1\t10\t6\tусловие метаф.\tCircum\tCL\tесли будет время\n"
+          "1\t10\t7\tусловие - причина\tCircum\tCL\tесли будет время\n"
+          "1\t10\t8\tусловие\tCircum\tCL\tесли будет время\n"
+          "1\t10\t8\tусловие\tCircum\tCONJ\tесли\n")
+    write(sources["framebank"] / "framebank_dict_cx_items.txt",
+          "ConstrIndex\tPlace\tRole\tForm\n1\t1\tусловие\t{если + CL / когда + CL}\n")
+    path = sources["amr"] / "massive_amr.jsonl"
+    amr = json.loads(path.read_text(encoding="utf-8"))
+    amr["raw_amr"] = "(l / leave-01 :condition (r / rain-01 :polarity -) :time (u / amr-unknown))"
+    write(path, json.dumps(amr, ensure_ascii=False) + "\n")
+    write(sources["semontocor"] / "example.svg", """<svg xmlns="http://www.w3.org/2000/svg">
+      <g class="graph"><text>Предварительное условие.</text>
+        <g class="node"><title>a</title><text>Event #1</text></g>
+        <g class="node"><title>b</title><text>Event #2</text></g>
+        <g class="edge" id="pc"><title>a-&gt;b</title><text>hasPrecondition</text></g>
+      </g></svg>""")
+    workspace = Workspace(tmp_path / "work")
+    for source, directory in sources.items():
+        pipeline.import_local(workspace, source, directory, complete=True)
+    generation = rebuild(workspace)
+    with queries.connect(workspace.database()) as connection:
+        edges = connection.execute("""
+          SELECT f.*, a.kind AS subject_kind, b.label AS object_label
+          FROM fact_relation f JOIN entity a ON a.id=f.subject_id JOIN entity b ON b.id=f.object_id
+          WHERE f.predicate='core:condition'
+        """).fetchall()
+        assert len(edges) == 4
+        assert {row["object_label"] for row in edges if row["source"] == "framebank"} == {
+            "Если будет время", "в случае опоздания"}
+        for edge in edges:
+            details = json.loads(edge["attributes"])["normalization"]
+            origins = connection.execute("""
+              SELECT s.predicate,s.subject_id,s.object_id,s.file,s.record
+              FROM relation_origin r JOIN original_fact_relation s ON s.id=r.source_relation_id
+              WHERE r.relation_id=? ORDER BY s.predicate
+            """, (edge["id"],)).fetchall()
+            assert all((original["file"], original["record"]) == (edge["file"], edge["record"]) for original in origins)
+            if edge["source"] == "framebank":
+                assert edge["subject_kind"] == "example"
+                assert details["level"] == "example_annotation" and details["context_id"] == edge["subject_id"]
+                assert [row["predicate"] for row in origins] == ["framebank:Role", "framebank:has_element"]
+                assert origins[0]["subject_id"] == edge["object_id"]
+                assert (origins[1]["subject_id"], origins[1]["object_id"]) == (edge["subject_id"], edge["object_id"])
+            else:
+                assert edge["subject_kind"] == "semantic_node" and edge["object_label"] == "rain-01"
+                assert details["level"] == "text_graph" and details["context_kind"] == "question"
+                assert details["question_variables"]
+                assert [row["predicate"] for row in origins] == ["amr:condition"]
+                assert (origins[0]["subject_id"], origins[0]["object_id"]) == (edge["subject_id"], edge["object_id"])
+                assert connection.execute("SELECT 1 FROM fact_relation WHERE subject_id=? AND predicate='amr:polarity'",
+                                          (edge["object_id"],)).fetchone()
+        assert connection.execute("SELECT count(*) FROM fact_relation WHERE predicate='role:framebank_condition'").fetchone()[0] == 8
+        assert connection.execute("SELECT count(*) FROM fact_relation WHERE predicate='soc:precondition'").fetchone()[0] == 1
+        assert not connection.execute("SELECT 1 FROM fact_relation WHERE predicate='amr:condition'").fetchone()
+    assert rebuild(workspace, force=True)["fingerprints"] == generation["fingerprints"]
+
+
 def test_input_changes_during_build_prevent_publication(tmp_path, monkeypatch):
     import research.language_resources.warehouse as warehouse
 

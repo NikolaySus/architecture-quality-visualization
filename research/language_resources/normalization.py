@@ -242,8 +242,31 @@ class Normalizer:
         for role in parsed["roles"]:
             name = self.rules["core_roles"].get(role)
             predicate = "core:" + name if name else "role:framebank_" + re.sub(r"(?<!^)(?=[A-Z])", "_", role).lower()
-            self.emit(original, owner["owner"], predicate, original["subject_id"], "slot_role",
-                      {**context, "role": role, "operator": parsed["operator"]}, [owner["id"]])
+            details = {**context, "role": role, "operator": parsed["operator"]}
+            rule = "slot_role"
+            if role == "Condition":
+                if self.explicit_framebank_condition(original, parsed, owner):
+                    predicate = "core:condition"
+                    rule = "explicit_framebank_condition"
+                    self.counts["framebank_condition:explicit"] += 1
+                else:
+                    self.counts["framebank_condition:retained_source_role"] += 1
+            self.emit(original, owner["owner"], predicate, original["subject_id"], rule, details, [owner["id"]])
+
+    def explicit_framebank_condition(self, original, parsed, owner):
+        if owner["kind"] != "example" or parsed["operator"] != "role" or parsed.get("metaphorical"):
+            return False
+        row = self.connection.execute("""
+          SELECT attributes FROM entity WHERE id=? AND NOT EXISTS (
+            SELECT 1 FROM fact_relation
+            WHERE object_id=entity.id AND predicate='framebank:has_element' AND id<>?
+          )
+        """, (original["subject_id"], owner["id"])).fetchone()
+        raw = json.loads(row[0]).get("raw", {}) if row else {}
+        policy = self.rules["framebank_condition"]
+        pattern = policy["forms"].get(raw.get("Form"))
+        return (raw.get("Type") == policy["annotation_type"]
+                and bool(pattern and re.search(pattern, lexical_key(raw.get("Phrase") or ""))))
 
 
 def normalize(connection, rules=None):
