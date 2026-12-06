@@ -922,7 +922,8 @@ def test_writer_lock_and_readers_on_previous_generation(built):
     with queries.connect(old_database) as reader:
         replacement = rebuild(workspace, force=True)
         assert replacement["id"] != generation["id"]
-        assert reader.execute("SELECT count(*) FROM entity").fetchone()[0] == generation["counts"]["entity"]
+        assert reader.execute("SELECT count(*) FROM graph_entity").fetchone()[0] == generation["counts"]["entity"]
+        assert reader.execute("SELECT count(*) FROM entity").fetchone()[0] == generation["diagnostics"]["text_projection"]["native_counts"]["entity"]
 
 
 def test_graph_html_has_offline_assets_and_escaped_labels():

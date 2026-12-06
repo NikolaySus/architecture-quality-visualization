@@ -100,6 +100,10 @@ def logical_fingerprints(connection):
     tables = {"entity": "id", "entity_evidence": "entity_id,source,file,record,rule",
               "relation_type": "id", "fact_relation": "id", "source_relation": "id",
               "relation_origin": "relation_id,source_relation_id,mapping_rule"}
+    if connection.execute("SELECT 1 FROM sqlite_master WHERE name='graph_entity'").fetchone():
+        tables.update({"graph_entity": "id", "graph_relation": "id", "text_root": "id",
+                       "text_token": "root_id,position", "text_unit": "unit_id",
+                       "text_member": "unit_id,position"})
     for table, ordering in tables.items():
         digest = hashlib.sha256()
         for row in connection.execute(f"SELECT * FROM {table} ORDER BY {ordering}"):

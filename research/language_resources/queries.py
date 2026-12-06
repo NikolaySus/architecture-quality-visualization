@@ -18,49 +18,115 @@ def connect(database):
         connection.close()
 
 
+def projected(connection):
+    return bool(connection.execute("SELECT 1 FROM sqlite_master WHERE name='graph_entity'").fetchone())
+
+
+def original_unit(connection, identifier):
+    return connection.execute("""
+      SELECT u.*,e.source,e.namespace,e.local_id,e.kind,e.label,e.attributes
+      FROM entity e JOIN text_unit u ON u.unit_id=e.id
+      WHERE e.id=? OR e.local_id=? ORDER BY e.id LIMIT 2
+    """, (identifier, identifier)).fetchall()
+
+
 def search(database, text="", source=None, kind=None, page=0, page_size=50):
+    with connect(database) as connection:
+        return _search(connection, text.strip(), source, kind, page, page_size)
+
+
+def _search(connection, text, source, kind, page, page_size):
+    active = projected(connection)
+    table, fts = ("graph_entity", "graph_fts") if active else ("entity", "entity_fts")
     conditions = []
     arguments = []
-    if text.strip():
+    if text and active and not kind and source != "shared":
+        aliases = original_unit(connection, text)
+        if len(aliases) == 1 and (not source or aliases[0]["source"] == source):
+            alias = aliases[0]
+            destination = alias["active_id"] or alias["unit_id"]
+            hit = connection.execute(f"SELECT id,source,kind,namespace,local_id,label FROM {table} WHERE id=?",
+                                     (destination,)).fetchone()
+            if page:
+                return [], False
+            if hit:
+                return [dict(hit)], False
+            return [{"id": destination, "source": alias["source"], "kind": alias["kind"],
+                     "namespace": alias["namespace"], "local_id": alias["local_id"], "label": alias["label"]}], False
+    if text:
         tokens = re.findall(r"\w+", text, re.UNICODE)
         if tokens:
             query = " AND ".join('"' + token + '"*' for token in tokens)
-            conditions.append("(entity.rowid IN (SELECT rowid FROM entity_fts WHERE entity_fts MATCH ?) OR entity.id=? OR entity.local_id=?)")
+            conditions.append(f"(e.rowid IN (SELECT rowid FROM {fts} WHERE {fts} MATCH ?) OR e.id=? OR e.local_id=?)")
             arguments.extend([query, text, text])
         else:
-            conditions.append("(entity.id=? OR entity.local_id=?)")
+            conditions.append("(e.id=? OR e.local_id=?)")
             arguments.extend([text, text])
     if source:
-        conditions.append("source IS NULL" if source == "shared" else "source=?")
-        if source != "shared":
+        if source == "shared":
+            conditions.append("e.source IS NULL")
+        elif active:
+            conditions.append("""(e.source=? OR EXISTS(
+                SELECT 1 FROM text_unit u JOIN entity_evidence n ON n.entity_id=u.unit_id
+                WHERE u.active_id=e.id AND n.source=?) OR EXISTS(
+                SELECT 1 FROM text_member m JOIN entity_evidence n ON n.entity_id=m.unit_id
+                WHERE m.token_id=e.id AND n.source=?) OR EXISTS(
+                SELECT 1 FROM text_token t JOIN text_unit u ON u.active_id=t.root_id
+                JOIN entity_evidence n ON n.entity_id=u.unit_id WHERE t.id=e.id AND n.source=?))""")
+            arguments.extend([source] * 4)
+        else:
+            conditions.append("e.source=?")
             arguments.append(source)
     if kind:
-        conditions.append("kind=?")
+        conditions.append("e.kind=?")
         arguments.append(kind)
     clause = " WHERE " + " AND ".join(conditions) if conditions else ""
-    with connect(database) as connection:
-        rows = connection.execute("SELECT id,source,kind,namespace,local_id,label FROM entity" + clause +
-            " ORDER BY rowid LIMIT ? OFFSET ?", [*arguments, page_size + 1, page * page_size]).fetchall()
+    rows = connection.execute(f"SELECT id,source,kind,namespace,local_id,label FROM {table} e" + clause +
+        " ORDER BY e.rowid LIMIT ? OFFSET ?", [*arguments, page_size + 1, page * page_size]).fetchall()
     return [dict(row) for row in rows[:page_size]], len(rows) > page_size
 
 
 def kinds(database):
     with connect(database) as connection:
-        return [row[0] for row in connection.execute("SELECT DISTINCT kind FROM entity ORDER BY kind")]
+        table = "graph_entity" if projected(connection) else "entity"
+        return [row[0] for row in connection.execute(f"SELECT DISTINCT kind FROM {table} ORDER BY kind")]
 
 
 def entity_card(database, entity_id, limit=200):
     with connect(database) as connection:
-        row = connection.execute("SELECT * FROM entity WHERE id=?", (entity_id,)).fetchone()
+        active = projected(connection)
+        vertices, edges = ("graph_entity", "graph_relation") if active else ("entity", "fact_relation")
+        row = connection.execute(f"SELECT * FROM {vertices} WHERE id=?", (entity_id,)).fetchone()
+        unit = None
+        if active and row is None:
+            originals = original_unit(connection, entity_id)
+            if len(originals) == 1:
+                unit = originals[0]
+                entity_id = unit["active_id"] or unit["unit_id"]
+                row = connection.execute(f"SELECT * FROM {vertices} WHERE id=?", (entity_id,)).fetchone()
+                if row is None:
+                    row = connection.execute("SELECT * FROM entity WHERE id=?", (entity_id,)).fetchone()
+                    vertices, edges = "entity", "fact_relation"
         if not row:
             return None
         result = dict(row)
         result["attributes"] = json.loads(result["attributes"])
-        evidence = connection.execute("SELECT * FROM entity_evidence WHERE entity_id=? LIMIT ?",
-                                      (entity_id, limit + 1)).fetchall()
-        relations = connection.execute("""
+        if active:
+            _text_card(connection, result, unit, limit)
+            evidence = connection.execute("""
+              SELECT * FROM entity_evidence WHERE entity_id IN (
+                SELECT ? UNION SELECT unit_id FROM text_unit WHERE active_id=?
+                UNION SELECT unit_id FROM text_member WHERE token_id=?
+                UNION SELECT u.unit_id FROM text_token t JOIN text_unit u ON u.root_id=t.root_id
+                      AND u.status='root' WHERE t.id=?
+              ) ORDER BY entity_id,source,file,record,rule LIMIT ?
+            """, (entity_id, entity_id, entity_id, entity_id, limit + 1)).fetchall()
+        else:
+            evidence = connection.execute("SELECT * FROM entity_evidence WHERE entity_id=? LIMIT ?",
+                                          (entity_id, limit + 1)).fetchall()
+        relations = connection.execute(f"""
           SELECT f.*,s.label AS subject_label,o.label AS object_label
-          FROM fact_relation f JOIN entity s ON s.id=f.subject_id JOIN entity o ON o.id=f.object_id
+          FROM {edges} f JOIN {vertices} s ON s.id=f.subject_id JOIN {vertices} o ON o.id=f.object_id
           WHERE f.subject_id=? OR f.object_id=? LIMIT ?
         """, (entity_id, entity_id, limit + 1)).fetchall()
         result["evidence"] = [dict(item) for item in evidence[:limit]]
@@ -83,7 +149,61 @@ def entity_card(database, entity_id, limit=200):
         return result
 
 
+def _text_card(connection, card, unit, limit):
+    identifier = card["id"]
+    parent = connection.execute("SELECT root_id FROM text_token WHERE id=?", (identifier,)).fetchone()
+    is_root = connection.execute("SELECT 1 FROM text_root WHERE id=?", (identifier,)).fetchone()
+    bound = connection.execute("""
+      SELECT root_id,status FROM text_unit WHERE active_id=? ORDER BY unit_id LIMIT 1
+    """, (identifier,)).fetchone()
+    if not (parent or is_root or unit or bound):
+        return
+    root_id = unit["root_id"] if unit else parent[0] if parent else bound[0] if bound else identifier
+    root_card = bool(is_root or (bound and bound["status"] == "root"))
+    records = connection.execute("""
+      SELECT u.*,e.source,e.namespace,e.local_id,e.kind,e.label,e.attributes
+      FROM text_unit u JOIN entity e ON e.id=u.unit_id
+      WHERE u.unit_id IN (
+        SELECT ? UNION SELECT unit_id FROM text_unit WHERE active_id=?
+        UNION SELECT unit_id FROM text_member WHERE token_id=?
+        UNION SELECT unit_id FROM text_unit WHERE root_id=?
+      ) ORDER BY u.start,u.end,e.source,e.local_id LIMIT ?
+    """, (unit["unit_id"] if unit else identifier, identifier, identifier,
+          root_id if root_card else None, limit + 1)).fetchall()
+    card["text_units"] = [dict(record) for record in records[:limit]]
+    card["text_tokens"] = []
+    if unit and unit["status"] == "group":
+        card["text_tokens"] = [dict(row) for row in connection.execute("""
+          SELECT t.*,e.label FROM text_member m JOIN text_token t ON t.id=m.token_id
+          JOIN graph_entity e ON e.id=t.id WHERE m.unit_id=? ORDER BY m.position LIMIT ?
+        """, (unit["unit_id"], limit))]
+    elif root_card:
+        card["text_tokens"] = [dict(row) for row in connection.execute("""
+          SELECT t.*,e.label FROM text_token t JOIN graph_entity e ON e.id=t.id
+          WHERE t.root_id=? ORDER BY t.position LIMIT ?
+        """, (root_id, limit))]
+    card["group_relations"] = []
+    groups = [record["unit_id"] for record in records[:limit] if record["status"] in ("group", "empty", "unresolved")]
+    if groups:
+        # Keep the card bounded even when a text has many groups.
+        for offset in range(0, len(groups), 400):
+            batch = groups[offset:offset + 400]
+            placeholders = ",".join("?" for _ in batch)
+            rows = connection.execute(f"""
+              SELECT f.*,a.label AS subject_label,b.label AS object_label
+              FROM fact_relation f JOIN entity a ON a.id=f.subject_id JOIN entity b ON b.id=f.object_id
+              WHERE f.subject_id IN ({placeholders}) OR f.object_id IN ({placeholders}) ORDER BY f.id LIMIT ?
+            """, (*batch, *batch, limit - len(card["group_relations"])))
+            card["group_relations"].extend(dict(row) for row in rows)
+            if len(card["group_relations"]) >= limit:
+                break
+    card["text_truncated"] = len(records) > limit
+    card["graph_root"] = (unit["active_id"] or root_id) if unit else identifier
+
+
 RELATION_FAMILIES = {
+    "Текстовое включение": ("text:contains",),
+    "Порядок текста": ("text:next_sentence", "corpus:next_record"),
     "Лексический состав": ("lexical:has_component", "lexical:has_sense_component", "ruwordnet:composition"),
     "Часть–целое": ("core:part", "ruwordnet:has_meronym", "soc:part", "amr:part", "ruwordnet:meronymy"),
 }
@@ -95,8 +215,14 @@ def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_f
     if not 1 <= depth <= 3 or limit < 1 or edge_limit < 1:
         raise ValueError("Graph depth must be 1..3 and node/edge limits must be positive")
     with connect(database) as connection:
-        if not connection.execute("SELECT 1 FROM entity WHERE id=?", (root,)).fetchone():
-            return {"nodes": [], "edges": [], "truncated": False}
+        active = projected(connection)
+        vertices, relations = ("graph_entity", "graph_relation") if active else ("entity", "fact_relation")
+        if not connection.execute(f"SELECT 1 FROM {vertices} WHERE id=?", (root,)).fetchone():
+            alias = original_unit(connection, root) if active else []
+            if len(alias) == 1 and (alias[0]["active_id"] or alias[0]["root_id"]):
+                root = alias[0]["active_id"] or alias[0]["root_id"]
+            else:
+                return {"nodes": [], "edges": [], "truncated": False}
         selected = {root}
         frontier = deque([(root, 0)])
         edges = {}
@@ -106,7 +232,7 @@ def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_f
             if level >= depth:
                 continue
             candidates = connection.execute(
-                "SELECT * FROM fact_relation WHERE (subject_id=? OR object_id=?)"
+                f"SELECT * FROM {relations} WHERE (subject_id=? OR object_id=?)"
                 + predicate_filter + " LIMIT ?", (node, node, *predicates, edge_limit + 1))
             for candidate in candidates:
                 if candidate["id"] in edges:
@@ -130,5 +256,5 @@ def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_f
             batch = selected_ids[offset:offset + 1000]
             placeholders = ",".join("?" for _ in batch)
             nodes.extend(dict(row) for row in connection.execute(
-                f"SELECT id,label,kind,source FROM entity WHERE id IN ({placeholders}) ORDER BY id", batch))
+                f"SELECT id,label,kind,source FROM {vertices} WHERE id IN ({placeholders}) ORDER BY id", batch))
     return {"nodes": nodes, "edges": list(edges.values()), "truncated": truncated}

@@ -35,14 +35,20 @@ def read_ud(payload, writer):
         corpus = path.name.split("-ud-")[0]
         namespace = f"ud:{corpus}"
         document_id = path.stem
+        document_position = 0
         with path.open(encoding="utf-8-sig") as stream:
             for sequence, sentence in enumerate(conllu.parse_incr(stream), 1):
+                if "newdoc id" in sentence.metadata:
+                    document_position = 0
                 document_id = sentence.metadata.get("newdoc id", document_id)
+                document_position += 1
                 document = writer.entity(namespace, "document", document_id, document_id,
                                          file=file, record=document_id)
                 local_id = sentence.metadata.get("sent_id", f"{path.stem}:{sequence}")
                 sentence_node = writer.entity(namespace, "sentence", local_id,
-                    sentence.metadata.get("text", local_id), {"raw": sentence.metadata}, file, local_id)
+                    sentence.metadata.get("text", local_id),
+                    {"raw": sentence.metadata, "document_id": document_id,
+                     "document_position": document_position, "source_file": file}, file, local_id)
                 writer.edge(document, "text:contains", sentence_node, file, local_id)
                 nodes = {}
                 for token in sentence:

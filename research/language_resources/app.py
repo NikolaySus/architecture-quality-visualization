@@ -154,9 +154,25 @@ def main():
         return
     st.subheader(card["label"])
     st.caption(f"{card['kind']} · {card['namespace']} · {card['local_id']}")
+    graph_root = card.get("graph_root", card["id"])
     if view == "Карточка объекта":
         st.write("Атрибуты и исходная запись")
         st.json(card["attributes"])
+        if "text_units" in card:
+            with st.expander("Текст и исходные слои", expanded=True):
+                if card["text_tokens"]:
+                    st.dataframe(pd.DataFrame(card["text_tokens"]).reindex(
+                        columns=["position", "label", "start", "end", "id"]), hide_index=True)
+                st.dataframe(pd.DataFrame(card["text_units"]).reindex(columns=[
+                    "source", "kind", "local_id", "label", "status", "start", "end", "source_start",
+                    "source_end", "document", "document_position", "attributes", "unit_id"]), hide_index=True)
+                if card["group_relations"]:
+                    st.write("Связи исходных единиц")
+                    st.dataframe(pd.DataFrame(card["group_relations"]).reindex(columns=[
+                        "subject_label", "predicate", "object_label", "source", "file", "record", "id"]),
+                        hide_index=True)
+                if card["text_truncated"]:
+                    st.info("Показана часть исходных записей.")
         st.write("Происхождение")
         st.dataframe(pd.DataFrame(card["evidence"]).reindex(columns=["source", "file", "record", "rule", "entity_id"]),
             column_config={"source": st.column_config.TextColumn("Источник", width="small"),
@@ -168,7 +184,7 @@ def main():
         relations["metaphorical"] = [json.loads(row["attributes"]).get("normalization", {}).get("metaphorical")
                                      for row in card["relations"]]
         st.dataframe(relations.reindex(columns=["subject_label", "predicate", "object_label", "metaphorical",
-            "source", "rule", "file", "record", "id", "subject_id", "object_id", "attributes"]),
+            "source", "rule", "file", "record", "id", "native_id", "subject_id", "object_id", "attributes"]),
             column_config={"subject_label": st.column_config.TextColumn("Субъект", width="medium"),
                            "predicate": st.column_config.TextColumn("Отношение", width="medium"),
                            "object_label": st.column_config.TextColumn("Объект", width="medium"),
@@ -183,21 +199,25 @@ def main():
                 hide_index=True, width="stretch")
         if card["truncated"]:
             st.info("Показаны первые 200 записей происхождения и связей.")
-        st.button("Исследовать граф", on_click=select_entity, args=(entity_id, "Граф"))
+        if graph_root:
+            st.button("Исследовать граф", on_click=select_entity, args=(graph_root, "Граф"))
     else:
+        if not graph_root:
+            st.info("Исходная запись доступна в карточке объекта.")
+            return
         depth = st.slider("Глубина", min_value=1, max_value=3, value=1)
         limits = st.columns(2)
         node_limit = limits[0].number_input("Предел узлов", min_value=1, value=200, step=1, key="graph_node_limit")
         edge_limit = limits[1].number_input("Предел связей", min_value=1, value=5000, step=1, key="graph_edge_limit")
         relation_family = st.selectbox("Категория связей", [None, *queries.RELATION_FAMILIES],
                                        format_func=lambda value: value or "Все")
-        graph = queries.neighborhood(database, entity_id, depth=depth, limit=node_limit, edge_limit=edge_limit,
+        graph = queries.neighborhood(database, graph_root, depth=depth, limit=node_limit, edge_limit=edge_limit,
                                      relation_family=relation_family)
         st.caption(f"Узлов {len(graph['nodes'])} · связей {len(graph['edges'])} · корень выделен оранжевым. "
                    "Нажмите на вершину, чтобы скопировать идентификатор объекта.")
         if graph["truncated"]:
             st.info(f"Окрестность усечена. Предел узлов равен {node_limit}, предел связей — {edge_limit}.")
-        components.html(graph_html(graph, root=entity_id), height=680, scrolling=True)
+        components.html(graph_html(graph, root=graph_root), height=680, scrolling=True)
         options = {node["id"]: node["label"] for node in graph["nodes"]}
         selected = st.selectbox("Перейти к объекту окрестности", list(options),
                                 format_func=lambda value: options[value] + " · " + value[:12])

@@ -12,8 +12,8 @@ from importlib.metadata import version
 from .storage import CATALOG, MODULE, atomic_json, digest_file, json_text, utc_now
 
 
-SCHEMA_VERSION = 2
-RULE_VERSION = "explicit-lexical-and-words-v12"
+SCHEMA_VERSION = 3
+RULE_VERSION = "explicit-lexical-and-words-v14"
 COMPONENT_RULE = "published-lemma-components-v1"
 SCHEMA = """
 PRAGMA journal_mode=DELETE;
@@ -144,7 +144,7 @@ def input_signature(workspace, snapshots=None):
     implementation = {name: digest_file(MODULE / name) for name in [
         "adapters.py", "warehouse.py", "text.py", "storage.py", "downloads.py",
         "normalization.py", "semantic_normalization.json", "lexical_resolutions.json",
-        "component_review.py", "component_resolutions.json"]}
+        "component_review.py", "component_resolutions.json", "text_projection.py", "text_links.py"]}
     project = MODULE.parents[1]
     environment = {name: digest_file(project / name) for name in ["uv.lock", "pyproject.toml", ".python-version"]}
     environment.update({"python": list(sys.version_info[:3]), "sqlite": sqlite3.sqlite_version,
@@ -156,8 +156,21 @@ def input_signature(workspace, snapshots=None):
     return stable_id(inputs), inputs
 
 
-def _publish_generation(workspace, connection, database, generation_id, signature, inputs, snapshots, diagnostics):
+def _publish_generation(workspace, connection, database, generation_id, signature, inputs, snapshots, diagnostics,
+                        *, require_connected=False):
     from .normalization import logical_fingerprints
+
+    if require_connected:
+        from .connectivity import components
+
+        connection.commit()
+        print("ETL check text connectivity", flush=True)
+        graph = components(workspace, generation={"id": generation_id, "database": database.name,
+                                                   "signature": signature, "inputs": inputs})
+        diagnostics["text_connectivity"] = {
+            key: graph[key] for key in ("objects", "edges", "components", "largest_size", "singleton_components")}
+        if graph["components"] != 1:
+            raise ValueError(f"Expected one active component, found {graph['components']}. {graph['report_path']}")
 
     # Keep the parent-key working set in cache during reference validation.
     connection.execute("PRAGMA cache_size=-1048576")
@@ -168,8 +181,10 @@ def _publish_generation(workspace, connection, database, generation_id, signatur
     print("ETL check structure", flush=True)
     if connection.execute("PRAGMA quick_check").fetchone()[0] != "ok":
         raise ValueError("Warehouse structural integrity check failed")
-    counts = {name: connection.execute(f"SELECT count(*) FROM {name}").fetchone()[0]
-              for name in ["entity", "fact_relation", "entity_evidence", "source_relation", "relation_origin"]}
+    counts = {name: connection.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+              for name, table in [("entity", "graph_entity"), ("fact_relation", "graph_relation"),
+                                  ("entity_evidence", "entity_evidence"), ("source_relation", "source_relation"),
+                                  ("relation_origin", "relation_origin")]}
     print("ETL logical fingerprints", flush=True)
     fingerprints = logical_fingerprints(connection)
     print("ETL recheck build inputs", flush=True)
@@ -199,6 +214,8 @@ def rebuild(workspace, force=False):
     from .text import WordIndex
     from .normalization import normalize
     from .component_review import add_component_bridges, exclude_components, load_component_review
+    from .text_projection import project_text
+    from .text_links import add_text_links
 
     with workspace.lock():
         signature, inputs = input_signature(workspace)
@@ -290,14 +307,20 @@ def rebuild(workspace, force=False):
             diagnostics["component_review"] = {"version": component_review["version"],
                                                "excluded": excluded, "bridges": bridges}
             connection.commit()
+            print("ETL text projection", flush=True)
+            diagnostics["text_projection"] = project_text(connection, snapshots)
+            print("ETL text links", flush=True)
+            diagnostics["text_links"] = add_text_links(connection, snapshots)
             print("ETL text search", flush=True)
             connection.executescript("""
-                CREATE VIRTUAL TABLE entity_fts USING fts5(label,local_id,id,
-                    content='entity',content_rowid='rowid', tokenize='unicode61 remove_diacritics 0');
-                INSERT INTO entity_fts(entity_fts) VALUES('rebuild');
+                CREATE VIRTUAL TABLE graph_fts USING fts5(label,local_id,id,
+                    content='graph_entity',content_rowid='rowid', tokenize='unicode61 remove_diacritics 0');
+                INSERT INTO graph_fts(graph_fts) VALUES('rebuild');
             """)
+            was_connected = (current or {}).get("diagnostics", {}).get("text_connectivity", {}).get("components") == 1
             return _publish_generation(workspace, connection, database, generation_id,
-                                       signature, inputs, snapshots, diagnostics)
+                                       signature, inputs, snapshots, diagnostics,
+                                       require_connected=was_connected and set(snapshots) == set(CATALOG))
         except Exception as error:
             input_connection.close()
             connection.close()
