@@ -27,6 +27,12 @@ def main(argv=None):
     builder = commands.add_parser("rebuild")
     builder.add_argument("--force", action="store_true")
     commands.add_parser("status")
+    commands.add_parser("tensor-prepare", help="Подготовить и проверить тензорные представления текущей базы")
+    neighbors = commands.add_parser("tensor-neighbors", help="Найти соседей по предикату в числовом представлении")
+    neighbors.add_argument("vertex_id")
+    neighbors.add_argument("predicate")
+    neighbors.add_argument("--direction", choices=["out", "in"], default="out")
+    neighbors.add_argument("--limit", type=int, default=20)
     component_parser = commands.add_parser("components", help="Компоненты слабой связности и доли источников в крупнейшей")
     component_parser.add_argument("--details", action="store_true", help="Состав, связи и происхождение остальных компонент")
     args = parser.parse_args(argv)
@@ -43,6 +49,19 @@ def main(argv=None):
             failed = not result["complete"]
         elif args.command == "rebuild":
             result = rebuild(workspace, args.force)
+            failed = False
+        elif args.command == "tensor-prepare":
+            from .tensor_pipeline import prepare_tensor
+            result = prepare_tensor(workspace)
+            failed = False
+        elif args.command == "tensor-neighbors":
+            from .tensor_paths import typed_neighbors
+            generation = workspace.generation()
+            if not generation:
+                raise ValueError("Требуется активное поколение базы")
+            root = workspace.root / "tensor"
+            result = typed_neighbors(root / generation["id"], root / (generation["id"] + "-paths"),
+                                     args.vertex_id, args.predicate, args.direction, args.limit)
             failed = False
         elif args.command == "components":
             from .connectivity import components
