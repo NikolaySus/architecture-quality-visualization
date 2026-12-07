@@ -1,0 +1,31 @@
+{
+  "version": "language-enrichment-v1",
+  "stages": {
+    "1": {"name": "text_frequency", "primary": "MASSIVE Russian macro-intent MAP", "unit": "intent", "external_labels": "intent only in evaluation"},
+    "2": {"name": "lexicalized_dependency", "primary": "RuWordNet matched-triplet half-tie win rate", "unit": "lexical group", "external_labels": "RuWordNet only in evaluation"},
+    "3": {"name": "window_context", "primary": "RUSSE HJ Spearman", "unit": "word group", "external_labels": "human judgements only in evaluation"},
+    "4": {"name": "event_participant", "primary": "SemOntoCor document-macro Recall@3", "unit": "document", "external_labels": "test event roles concealed"}
+  },
+  "support_bins": [[0, 0], [1, 2], [3, 9], [10, 29], [30, null]],
+  "support_scale": 10,
+  "statistical_weight": "n^2/(n^2+100), applied to a bounded deviation from background after normalization",
+  "zero_policy": "observed zero is distinct from unobservable; do not suppress exact facts",
+  "decision": {
+    "primary_confidence": 0.95,
+    "minimum_paired_lower_bound": 0,
+    "overall_noninferiority_tolerance": 0.01,
+    "subgroup_policy": "predeclared support range, simultaneous or multiplicity-adjusted interval, neutral outside, overall lower bound >= -0.01",
+    "diagnostic_iterations_on_development": 2,
+    "development_before_control": true,
+    "unavailable_control": "inconclusive",
+    "model_agreement_required_for_linguistic_promotion": false
+  },
+  "shared_probe_evaluation": {
+    "baseline": "binary cosine of casefolded NFC word sets",
+    "combination": "mean of bounded signed margins from available channels and baseline, zero increment on abstention",
+    "preference": "1 if positive, 0 if negative, 0.5 for ties",
+    "report": ["previous", "alone", "combined", "all", "common_coverage", "leave_one_channel_out", "per_model_and_phenomenon"],
+    "model_diagnostics": ["margin_spearman", "sign_agreement", "coverage"],
+    "binding": "probe texts fixed independently of graph, target benchmark and encoder outputs"
+  }
+}

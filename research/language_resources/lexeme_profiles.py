@@ -81,7 +81,7 @@ def _memberships(edges, sources, kinds, vocab, lexemes):
     return by_synset
 
 
-def _compare(counts, by_synset):
+def _control_triplets(counts, by_synset):
     totals = counts.sum(axis=1)
     supported = totals >= MIN_EVENTS
     pairs = set()
@@ -93,7 +93,7 @@ def _compare(counts, by_synset):
     result = {"min_endpoint_events": MIN_EVENTS, "synsets": len(by_synset),
               "eligible_shared_synset_pairs": len(pairs), "controls": 0}
     if not pairs:
-        return result
+        return result, []
     # Both arms use the very same controls. Their selection depends only on
     # information retained in both arms, including the direction-pooled mode.
     pooled = counts[:, 0::2].astype(np.uint64, copy=False) + counts[:, 1::2]
@@ -122,8 +122,15 @@ def _compare(counts, by_synset):
             c = eligible[int(rng.integers(len(eligible)))]
         triplets.append((a, b, c))
     result["controls"] = len(triplets)
+    return result, triplets
+
+
+def _compare(counts, by_synset):
+    result, triplets = _control_triplets(counts, by_synset)
     if not triplets:
         return result
+    totals = counts.sum(axis=1)
+    pooled = counts[:, 0::2].astype(np.uint64, copy=False) + counts[:, 1::2]
     # Hellinger affinity is the inner product of square-root frequencies.
     def measure(features):
         norm = features / np.maximum(1, totals)[:, None]

@@ -2,9 +2,12 @@
 
 from collections import deque
 from contextlib import contextmanager
+from itertools import chain
 import json
 import re
 import sqlite3
+
+from . import correspondences
 
 
 @contextmanager
@@ -93,6 +96,8 @@ def kinds(database):
 
 
 def entity_card(database, entity_id, limit=200):
+    if limit < 0:
+        raise ValueError("Negative card limit")
     with connect(database) as connection:
         active = projected(connection)
         vertices, edges = ("graph_entity", "graph_relation") if active else ("entity", "fact_relation")
@@ -130,10 +135,21 @@ def entity_card(database, entity_id, limit=200):
           WHERE f.subject_id=? OR f.object_id=? LIMIT ?
         """, (entity_id, entity_id, limit + 1)).fetchall()
         result["evidence"] = [dict(item) for item in evidence[:limit]]
-        result["relations"] = [dict(item) for item in relations[:limit]]
+        aligned, total, conflicts = [], 0, []
+        if active:
+            with correspondences.correspondence_reader(database) as reader:
+                aligned, total = _incident_correspondences(reader, entity_id, limit)
+                conflicts = reader.conflicts(entity_id)
+        # Share the card budget when both sets are large, and give unused rows to either set.
+        shown_alignment = min(len(aligned), max(limit - len(relations), (limit + 1) // 2))
+        shown_native = limit - shown_alignment
+        result["correspondences"] = aligned[:shown_alignment]
+        result["correspondence_total"] = total
+        result["correspondence_conflicts"] = conflicts
+        result["relations"] = [dict(item) for item in relations[:shown_native]]
         result["relation_origins"] = []
         if connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='relation_origin'").fetchone():
-            identifiers = [item["id"] for item in relations[:limit]]
+            identifiers = [item["id"] for item in result["relations"]]
             for offset in range(0, len(identifiers), 1000):
                 batch = identifiers[offset:offset + 1000]
                 placeholders = ",".join("?" for _ in batch)
@@ -145,7 +161,7 @@ def entity_card(database, entity_id, limit=200):
                   WHERE p.relation_id IN ({placeholders}) ORDER BY p.relation_id,o.id
                 """, batch)
                 result["relation_origins"].extend(dict(item) for item in rows)
-        result["truncated"] = len(evidence) > limit or len(relations) > limit
+        result["truncated"] = len(evidence) > limit or len(relations) > shown_native or total > shown_alignment
         return result
 
 
@@ -201,12 +217,26 @@ def _text_card(connection, card, unit, limit):
     card["graph_root"] = (unit["active_id"] or root_id) if unit else identifier
 
 
+CORRESPONDENCE_FAMILY = "Межисточниковые соответствия"
 RELATION_FAMILIES = {
     "Текстовое включение": ("text:contains",),
     "Порядок текста": ("text:next_sentence", "corpus:next_record"),
     "Лексический состав": ("lexical:has_component", "lexical:has_sense_component", "ruwordnet:composition"),
     "Часть–целое": ("core:part", "ruwordnet:has_meronym", "soc:part", "amr:part", "ruwordnet:meronymy"),
+    CORRESPONDENCE_FAMILY: correspondences.PREDICATES,
 }
+
+
+def _incident_correspondences(reader, node, limit):
+    # Alignment facts relate distinct endpoints. Preserve independently supported edge IDs.
+    by_id = {}
+    total = 0
+    for direction in ("out", "in"):
+        found = reader.neighbors(node, direction=direction, limit=limit)
+        total += found["total"]
+        for item in found["neighbors"]:
+            by_id[item["id"]] = {**item, "layer": "correspondence"}
+    return [by_id[key] for key in sorted(by_id)[:limit]], total
 
 
 def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_family=None):
@@ -214,7 +244,7 @@ def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_f
     predicate_filter = " AND predicate IN (" + ",".join("?" for _ in predicates) + ")" if predicates else ""
     if not 1 <= depth <= 3 or limit < 1 or edge_limit < 1:
         raise ValueError("Graph depth must be 1..3 and node/edge limits must be positive")
-    with connect(database) as connection:
+    with connect(database) as connection, correspondences.correspondence_reader(database) as reader:
         active = projected(connection)
         vertices, relations = ("graph_entity", "graph_relation") if active else ("entity", "fact_relation")
         if not connection.execute(f"SELECT 1 FROM {vertices} WHERE id=?", (root,)).fetchone():
@@ -224,6 +254,8 @@ def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_f
             else:
                 return {"nodes": [], "edges": [], "truncated": False}
         selected = {root}
+        with_alignment = active and (not relation_family or relation_family == CORRESPONDENCE_FAMILY)
+        root_conflicts = reader.conflicts(root) if active else []
         frontier = deque([(root, 0)])
         edges = {}
         truncated = False
@@ -231,10 +263,12 @@ def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_f
             node, level = frontier.popleft()
             if level >= depth:
                 continue
-            candidates = connection.execute(
+            candidates = () if relation_family == CORRESPONDENCE_FAMILY else connection.execute(
                 f"SELECT * FROM {relations} WHERE (subject_id=? OR object_id=?)"
                 + predicate_filter + " LIMIT ?", (node, node, *predicates, edge_limit + 1))
-            for candidate in candidates:
+            aligned, total = _incident_correspondences(reader, node, edge_limit + 1) if with_alignment else ([], 0)
+            truncated |= total > len(aligned)
+            for candidate in chain(aligned, candidates):
                 if candidate["id"] in edges:
                     continue
                 endpoints = {candidate["subject_id"], candidate["object_id"]}
@@ -257,4 +291,4 @@ def neighborhood(database, root, depth=1, limit=200, edge_limit=5000, relation_f
             placeholders = ",".join("?" for _ in batch)
             nodes.extend(dict(row) for row in connection.execute(
                 f"SELECT id,label,kind,source FROM {vertices} WHERE id IN ({placeholders}) ORDER BY id", batch))
-    return {"nodes": nodes, "edges": list(edges.values()), "truncated": truncated}
+    return {"nodes": nodes, "edges": list(edges.values()), "truncated": truncated, "conflicts": root_conflicts}

@@ -18,6 +18,7 @@ if str(REPOSITORY) not in sys.path:
     sys.path.insert(0, str(REPOSITORY))
 
 from research.language_resources import pipeline, queries
+from research.language_resources.correspondences import correspondence_issue
 from research.language_resources.storage import CATALOG, Workspace
 
 
@@ -41,6 +42,12 @@ def graph_html(graph, root=None):
                          title=escape(f"{node['kind']} · {node['source'] or 'shared'} · {node['id']}"),
                          color=color, size=18 if node["id"] == root else 11)
     for edge in graph["edges"]:
+        if edge.get("layer") == "correspondence":
+            evidence = json.dumps(edge["evidence"], ensure_ascii=False, sort_keys=True, indent=2)
+            network.add_edge(edge["subject_id"], edge["object_id"], label=edge["predicate"],
+                             title=escape(f"Производное соответствие · {edge['rule']}\n{evidence}"),
+                             color="#7a4b9c", dashes=True)
+            continue
         metaphorical = json.loads(edge["attributes"]).get("normalization", {}).get("metaphorical")
         interpretation = " · метафорическое назначение" if metaphorical else ""
         network.add_edge(edge["subject_id"], edge["object_id"], label=edge["predicate"].split(":", 1)[-1],
@@ -89,14 +96,17 @@ def main():
     workspace = Workspace()
     state = pipeline.status(workspace)
     generation = state["generation"]
+    database = workspace.database(generation) if generation else None
     view = st.sidebar.radio("Раздел", ["Источники", "Поиск", "Карточка объекта", "Граф"], key="view")
     if generation:
         created_at = datetime.fromisoformat(generation["created_at"]).astimezone(ZoneInfo("Europe/Moscow"))
         st.caption(f"Сборка {generation['id'][:12]} · {created_at:%d.%m.%Y %H:%M} МСК")
         columns = st.columns(3)
         columns[0].metric("Объекты", f"{generation['counts']['entity']:,}")
-        columns[1].metric("Связи", f"{generation['counts']['fact_relation']:,}")
+        columns[1].metric("Связи поколения", f"{generation['counts']['fact_relation']:,}")
         columns[2].metric("Источники в сборке", len(generation["inputs"]["snapshots"]))
+    if database and database.is_file() and (issue := correspondence_issue(database)):
+        st.warning(f"Слой соответствий недоступен. {issue}")
     if state["stale"]:
         st.info("Для актуального представления выполните python -m research.language_resources rebuild")
     if state["last_build"] and state["last_build"]["status"] == "error":
@@ -115,7 +125,6 @@ def main():
             with st.expander("Диагностика обработки"):
                 st.json(generation["diagnostics"])
         return
-    database = workspace.database(generation) if generation else None
     if database is None or not database.exists():
         st.info("Загрузите или импортируйте источники и выполните rebuild. Статус доступен в разделе «Источники».")
         return
@@ -154,6 +163,17 @@ def main():
         return
     st.subheader(card["label"])
     st.caption(f"{card['kind']} · {card['namespace']} · {card['local_id']}")
+    for conflict in card["correspondence_conflicts"]:
+        manual = conflict.get("manual_lemmas") or []
+        if not manual and (decision := (conflict.get("lexical_decision") or {}).get("lemma")):
+            manual = [decision]
+        existing = manual or [anchor["lemma"] for anchor in conflict.get("soc_anchors", [])]
+        origin = "Ручной выбор" if manual else "Лемма SemOntoCor"
+        st.warning(f"{origin} для «{conflict.get('surface', card['label'])}» — "
+                   f"«{', '.join(dict.fromkeys(existing))}». Лемма UD в этом месте — "
+                   f"«{conflict.get('published_ud_lemma', '')}».")
+        with st.expander("Основания расхождения"):
+            st.json(conflict)
     graph_root = card.get("graph_root", card["id"])
     if view == "Карточка объекта":
         st.write("Атрибуты и исходная запись")
@@ -179,7 +199,16 @@ def main():
                            "file": st.column_config.TextColumn("Файл", width="medium"),
                            "record": st.column_config.TextColumn("Запись", width="large")},
             hide_index=True, width="stretch")
-        st.write("Входящие и исходящие связи")
+        if card["correspondence_total"]:
+            st.write("Производные межисточниковые соответствия")
+            st.caption(f"Показано {len(card['correspondences'])} из {card['correspondence_total']}")
+            aligned = [{**row, "evidence": json.dumps(row["evidence"], ensure_ascii=False, sort_keys=True)}
+                       for row in card["correspondences"]]
+            st.dataframe(pd.DataFrame(aligned).reindex(columns=[
+                "predicate", "neighbor_label", "neighbor_kind", "source", "rule", "subject_id", "object_id", "id", "evidence"]),
+                column_config={"predicate": "Отношение", "neighbor_label": "Сосед", "neighbor_kind": "Тип",
+                               "rule": "Правило", "evidence": "Основания"}, hide_index=True, width="stretch")
+        st.write("Входящие и исходящие связи поколения")
         relations = pd.DataFrame(card["relations"])
         relations["metaphorical"] = [json.loads(row["attributes"]).get("normalization", {}).get("metaphorical")
                                      for row in card["relations"]]

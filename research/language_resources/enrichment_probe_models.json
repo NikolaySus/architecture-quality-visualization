@@ -1,0 +1,146 @@
+[
+  {
+    "model": "cointegrated/rubert-tiny2",
+    "revision": "e8ed3b0c8bbf4fb6984c3de043bf7d2f4e5969ae",
+    "prefix": "",
+    "pooling": "cls",
+    "files": {
+      "1_Pooling/config.json": {
+        "bytes": 190,
+        "git_blob_sha1": "8b51cf1d75a6043bd054404a4dadb193aa739028"
+      },
+      "README.md": {
+        "bytes": 2401,
+        "git_blob_sha1": "e0a1f6e3c0981403a85a7b63f4aa68c2f8a7ac32"
+      },
+      "config.json": {
+        "bytes": 693,
+        "git_blob_sha1": "26aa82492df46244bd53d5a520aa1d364d8d7966"
+      },
+      "model.safetensors": {
+        "bytes": 117529600,
+        "lfs_sha256": "26ebb6db2a68593c54c74902d7a74f332da66297693f965cc9f1b0af4abf3894"
+      },
+      "modules.json": {
+        "bytes": 349,
+        "git_blob_sha1": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+      },
+      "sentence_bert_config.json": {
+        "bytes": 54,
+        "git_blob_sha1": "873e542d37f5047be0a1d2ee0e5006cdfa4b975b"
+      },
+      "special_tokens_map.json": {
+        "bytes": 112,
+        "git_blob_sha1": "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+      },
+      "tokenizer.json": {
+        "bytes": 1741842,
+        "git_blob_sha1": "9bb4171eb4d2379a4a3ec41c21841823ee229ecc"
+      },
+      "tokenizer_config.json": {
+        "bytes": 401,
+        "git_blob_sha1": "0ca66644d7807a33e4f9ac11d47b7c39e6ce15e0"
+      },
+      "vocab.txt": {
+        "bytes": 1080667,
+        "git_blob_sha1": "211012a925fc51581997b6d3ef047bcda9a842f4"
+      }
+    }
+  },
+  {
+    "model": "intfloat/multilingual-e5-small",
+    "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+    "prefix": "query: ",
+    "pooling": "mean",
+    "files": {
+      "1_Pooling/config.json": {
+        "bytes": 200,
+        "git_blob_sha1": "acbd4014202bf4dbc6c03229bcbeef7c4feafb58"
+      },
+      "README.md": {
+        "bytes": 497538,
+        "git_blob_sha1": "e56327af55e9742caf76bff9ba83b6904cd2003d"
+      },
+      "config.json": {
+        "bytes": 655,
+        "git_blob_sha1": "60a2a84020f1d74cc53ea9e8c4e91cf4af6c2b68"
+      },
+      "model.safetensors": {
+        "bytes": 470641600,
+        "lfs_sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477"
+      },
+      "modules.json": {
+        "bytes": 387,
+        "git_blob_sha1": "ac2039abdf6ff023b27c919bb9675cfe378cb10f"
+      },
+      "sentence_bert_config.json": {
+        "bytes": 57,
+        "git_blob_sha1": "4eca68d85ecd3034cf4174d8a4033a75344ea62d"
+      },
+      "sentencepiece.bpe.model": {
+        "bytes": 5069051,
+        "lfs_sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+      },
+      "special_tokens_map.json": {
+        "bytes": 167,
+        "git_blob_sha1": "e0b1d18ecd0ae4ff1d47bd297d910c0cf83e504b"
+      },
+      "tokenizer.json": {
+        "bytes": 17082730,
+        "lfs_sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+      },
+      "tokenizer_config.json": {
+        "bytes": 443,
+        "git_blob_sha1": "059214673d9d6d2ee319411e2ffec8c024b816d5"
+      }
+    }
+  },
+  {
+    "model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "prefix": "",
+    "pooling": "mean",
+    "files": {
+      "1_Pooling/config.json": {
+        "bytes": 190,
+        "git_blob_sha1": "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+      },
+      "README.md": {
+        "bytes": 3888,
+        "git_blob_sha1": "6bedb7f3622d56b7020f33ab93f6996d33242043"
+      },
+      "config.json": {
+        "bytes": 645,
+        "git_blob_sha1": "c06d5b49495f044e6380e68a60538be17a6bd5d1"
+      },
+      "model.safetensors": {
+        "bytes": 470641600,
+        "lfs_sha256": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b"
+      },
+      "modules.json": {
+        "bytes": 229,
+        "git_blob_sha1": "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+      },
+      "sentence_bert_config.json": {
+        "bytes": 53,
+        "git_blob_sha1": "5fd10429389515d3e5cccdeda08cae5fea1ae82e"
+      },
+      "sentencepiece.bpe.model": {
+        "bytes": 5069051,
+        "lfs_sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+      },
+      "special_tokens_map.json": {
+        "bytes": 239,
+        "git_blob_sha1": "2ea7ad0e45a9d1d1591782ba7e29a703d0758831"
+      },
+      "tokenizer.json": {
+        "bytes": 9081518,
+        "lfs_sha256": "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8"
+      },
+      "tokenizer_config.json": {
+        "bytes": 526,
+        "git_blob_sha1": "3c1b565ae10a15a1d0c31096f834af2fd9359e91"
+      }
+    }
+  }
+]

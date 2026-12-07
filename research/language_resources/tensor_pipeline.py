@@ -52,6 +52,13 @@ def prepare_tensor(workspace, *, max_bytes=MAX_BYTES):
                 "leaf_properties": leaf_candidate.stat().st_size,
                 "lexeme_profiles": candidate.stat().st_size if candidate.exists() else 0,
             }
+            from .correspondences import correspondence_path
+            supplemental = correspondence_path(database)
+            if supplemental.is_file():
+                sizes["correspondences"] = supplemental.stat().st_size
+            enriched = root / (generation["id"] + "-enriched")
+            if enriched.is_dir():
+                sizes["enrichment"] = sum(p.stat().st_size for p in enriched.rglob("*") if p.is_file())
             if sum(sizes.values()) > max_bytes:
                 raise ValueError(f"Полный комплект превышает лимит {max_bytes} байт")
             if candidate.exists():

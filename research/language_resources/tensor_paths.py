@@ -1,15 +1,16 @@
 """Bidirectional predicate/vertex indexes into the immutable COO edge rows."""
 
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 import json
 from pathlib import Path
 import shutil
+import sqlite3
 import tempfile
 
 import numpy as np
 
 from .storage import digest_file
-from .tensor_export import ARRAYS, BATCH, CODE, FORMAT as COO_FORMAT, ID, MAX_BYTES
+from .tensor_export import ARRAYS, BATCH, CODE, FORMAT as COO_FORMAT, ID, MAX_BYTES, _generation_key
 from .tensor_text import _mapped
 
 
@@ -157,8 +158,23 @@ def _boundary(edges, order, lo, hi, endpoint, threshold):
     return lo
 
 
-def typed_neighbors(topology_dir, output_dir, vertex_id, predicate, direction="out", limit=20):
+def _correspondence_database(topology, base, database):
+    from .correspondences import correspondence_path
+
+    path = (Path(database) if database else topology.parent.parent / "warehouse" / base["generation"]["database"]).resolve()
+    if not path.is_file() or not correspondence_path(path).is_file():
+        return None
+    with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as connection:
+        row = connection.execute("SELECT value FROM metadata WHERE key='generation'").fetchone()
+    if not row or _generation_key(json.loads(row[0])) != base["generation"]:
+        raise ValueError("Warehouse and tensor topology belong to different generations")
+    return path
+
+
+def typed_neighbors(topology_dir, output_dir, vertex_id, predicate, direction="out", limit=20, *, database=None):
     """Page the first matching edge rows by stable edge ID without materializing a predicate slice."""
+    from . import correspondences
+
     if direction not in ENDPOINT or not isinstance(limit, int) or limit < 0:
         raise ValueError("Expected direction in {'in','out'} and a nonnegative integer limit")
     raw = bytes.fromhex(vertex_id)
@@ -166,19 +182,32 @@ def typed_neighbors(topology_dir, output_dir, vertex_id, predicate, direction="o
         raise ValueError("Expected a lowercase SHA-256 graph vertex ID")
     topology, output = Path(topology_dir), Path(output_dir)
     base, _ = _check_key(topology, output)
-    code = base["dictionaries"]["predicate"].index(predicate)
+    overlay_db = _correspondence_database(topology, base, database)
+    response = {"vertex_id": vertex_id, "predicate": predicate, "direction": direction}
     endpoint = ENDPOINT[direction]
     with ExitStack() as stack:
+        reader = stack.enter_context(correspondences.correspondence_reader(overlay_db)) if overlay_db else None
+        if reader and (conflicts := reader.conflicts(vertex_id)):
+            response["conflicts"] = conflicts
         nodes = _mapped(stack, topology, "node_ids")
+        key = np.frombuffer(raw, dtype=ID)[0]
+        vertex = int(nodes.searchsorted(key))
+        if vertex >= len(nodes) or nodes[vertex] != key:
+            raise ValueError("Unknown graph vertex")
+        base_predicates = base["dictionaries"]["predicate"]
+        if predicate in correspondences.PREDICATES and predicate not in base_predicates:
+            found = reader.neighbors(vertex_id, predicate, direction, limit) if reader else {"total": 0, "neighbors": []}
+            rows = [{"node_id": row["neighbor_id"], "edge_id": row["id"], "source": row["source"],
+                     "rule": row["rule"], "evidence": row["evidence"], "layer": "correspondence"}
+                    for row in found["neighbors"]]
+            return {**response, "total": found["total"], "truncated": len(rows) < found["total"],
+                    "layer": "correspondence", "neighbors": rows}
+        code = base_predicates.index(predicate)
         edges = _mapped(stack, topology, "edge_index")
         edge_ids = _mapped(stack, topology, "edge_ids")
         source = _mapped(stack, topology, "edge_source")
         order = _mapped(stack, output, direction + "_order")
         offsets = _mapped(stack, output, "indptr")
-        key = np.frombuffer(raw, dtype=ID)[0]
-        vertex = int(nodes.searchsorted(key))
-        if vertex >= len(nodes) or nodes[vertex] != key:
-            raise ValueError("Unknown graph vertex")
         lo, hi = map(int, offsets[code:code + 2])
         begin = _boundary(edges, order, lo, hi, endpoint, vertex)
         end = _boundary(edges, order, begin, hi, endpoint, vertex + 1)
@@ -186,5 +215,4 @@ def typed_neighbors(topology_dir, output_dir, vertex_id, predicate, direction="o
         result = [{"node_id": nodes[edges[row, 2 - endpoint]].tobytes().hex(),
                    "edge_id": edge_ids[row].tobytes().hex(), "source": sources[source[row]]}
                   for row in order[begin:min(end, begin + limit)]]
-    return {"vertex_id": vertex_id, "predicate": predicate, "direction": direction,
-            "total": end - begin, "truncated": len(result) < end - begin, "neighbors": result}
+    return {**response, "total": end - begin, "truncated": len(result) < end - begin, "neighbors": result}
