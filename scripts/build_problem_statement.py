@@ -1,4 +1,5 @@
 """Build the short, iterative mathematical problem statement."""
+import argparse
 import os
 import re
 from pathlib import Path
@@ -13,7 +14,10 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import SimpleDocTemplate, Paragraph
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "output/pdf/problem_statement_v0_1.pdf"
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--version", choices=("0.1", "0.2"), default="0.2")
+version = parser.parse_args().version
+OUT = ROOT / "output/pdf" / f"problem_statement_v{version.replace('.', '_')}.pdf"
 OUT.parent.mkdir(parents=True, exist_ok=True)
 font_dir = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 for name, filename in [("Statement", "times.ttf"), ("StatementBold", "timesbd.ttf"),
@@ -46,7 +50,8 @@ def p(text, style=body):
 
 
 p("Оценка качества модели текстовых эмбеддингов", title)
-p("Математическая постановка · рабочая версия 0.1 · 03.11.2026", meta)
+date = "03.11.2026" if version == "0.1" else "07.12.2026"
+p(f"Математическая постановка · рабочая версия {version} · {date}", meta)
 
 p("1. Исходные объекты", heading)
 p("<b>M = (G, W)</b> - фиксированная обученная модель текстовых эмбеддингов. "
@@ -60,13 +65,22 @@ p("<b>B</b> - полная математическая спецификация
   "данные и эталонные ответы, правила подготовки входов (включая prompts), способ "
   "сравнения эмбеддингов, метрика и порядок агрегации. Рассматриваются совместимые "
   "сочетания модели, языка и бенчмарка.")
+if version == "0.2":
+    p("<i>T<sub>B,L</sub> = Φ(B, L)</i> — представление задачи на целевом языке. "
+      "Фиксированное правило <i>Φ</i> может использовать тексты и разметку B вместе с L. "
+      "Результат вычисляется один раз для заданных версий B, L и <i>Φ</i> и применим к разным моделям.")
 
 p("2. Истинное качество и искомая оценка", heading)
 p("Q(M, B) = Eval(M, B); &nbsp;&nbsp; Q<sub>F</sub>(M, L, B) = F(W, G, L, B).", equation)
-p("<b>Eval</b> - заданная бенчмарком процедура измерения качества. Требуется построить "
-  "оператор <b>F</b>, оценивающий ту же вещественную метрику без выполнения целевой "
-  "оценки модели на B. F может анализировать данные и разметку B, представление L, "
-  "веса W, граф G и связи между этими объектами.")
+if version == "0.1":
+    p("<b>Eval</b> - заданная бенчмарком процедура измерения качества. Требуется построить "
+      "оператор <b>F</b>, оценивающий ту же вещественную метрику без выполнения целевой "
+      "оценки модели на B. F может анализировать данные и разметку B, представление L, "
+      "веса W, граф G и связи между этими объектами.")
+else:
+    p("<b>Eval</b> измеряет качество по протоколу B. Оператор F оценивает ту же метрику "
+      "без целевого прогона модели на B. Для этого F может использовать "
+      "<i>T<sub>B,L</sub></i> и его связи с G и W.")
 
 p("3. Ограничения на метод", heading)
 p("Правила F фиксированы и не обучаются, не калибруются и не адаптируются по "

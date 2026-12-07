@@ -1,0 +1,29 @@
+{
+  "version": "task-representation-cycle-1",
+  "language_generation": "8d60b424e6dc42c695ecce0e6d8bc88a",
+  "language_release": "49cf5f41a71495e1cebc4a8a297c321b2102945ef4129608ec3d2172fc75eccd",
+  "tasks": ["MIRACLRetrievalHardNegatives.v2", "RuBQRetrieval", "MIRACLReranking", "RuBQReranking"],
+  "models": ["cointegrated/rubert-tiny2", "intfloat/multilingual-e5-small", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"],
+  "rank": {
+    "lemma_rank": {"variants": ["binary_lemma"], "comparators": ["binary_form","bm25"]},
+    "frequency_rank": {"variants": ["tfidf"], "comparators": ["binary_lemma","bm25"]},
+    "sense_rank": {"variants": ["synset","synset_strong"], "comparators": ["tfidf","bm25"]}
+  },
+  "difficulty": {
+    "lexical_difficulty": ["lemma_coverage","lexical_margin","lexical_hard_negative_frac"],
+    "sense_difficulty": ["synset_covered","synset_margin"],
+    "geometry_difficulty": ["geo_density","geo_near_duplicate","geo_gap"],
+    "sensitivity_difficulty": ["sensitivity_lemma","sensitivity_idf","sensitivity_synset","sensitivity_lemma_metric","sensitivity_idf_metric","sensitivity_synset_metric"]
+  },
+  "base_regression": ["log1p(pool_size)","log1p(qlen)","log1p(doclen_mean)","log1p(nrel)","bm25 neutral query metric"],
+  "difficulty_extra_control": {"sense_difficulty":["lemma_coverage","lexical_margin","lexical_hard_negative_frac"]},
+  "known_zero": "both difficulty estimates equal zero on pools with no relevant document",
+  "regression": "ridge on standardized development features, dev-mean imputation and missing flags, unpenalized intercept, alpha=10, outputs clipped to [0,1]",
+  "variant_selection": "development only; maximize the smallest task/comparator mean difference, ties select first variant",
+  "decision": "one-sided Bonferroni lower and upper bounds, each tail alpha/(2*number of comparisons), on query-clustered paired means over every task, purpose and comparator; accept when every lower bound >0; reject when any upper bound <0; otherwise inconclusive",
+  "family_alpha": 0.05,
+  "min_control_groups": 30,
+  "conditional_diagnostics": "full population is primary; common coverage, query length, candidate size and number of positives are descriptive",
+  "sealed": "one confirmatory batch; checkpoint or integrity reruns only",
+  "diagnostic_revisions_per_family_max": 2
+}

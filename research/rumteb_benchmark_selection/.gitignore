@@ -1,4 +1,5 @@
 # Generated reports, intermediate documents and visual checks.
 /output/
+/work/
 /.venv/
 __pycache__/

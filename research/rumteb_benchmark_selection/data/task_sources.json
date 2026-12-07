@@ -1,0 +1,100 @@
+{
+  "MIRACLRetrievalHardNegatives.v2": {
+    "repository": "mteb/MIRACLRetrievalHardNegatives",
+    "revision": "d7d94fa4b946cec4a27c84653aa0cf6b33f74a3c",
+    "mteb_source": "https://github.com/embeddings-benchmark/mteb/blob/46003a16451d7221b9df6c435311480a3b5d6ebd/mteb/tasks/retrieval/multilingual/miracl_retrieval.py",
+    "files": {
+      "corpus": {
+        "path": "ru-corpus/dev-00000-of-00001.parquet",
+        "bytes": 99248277,
+        "sha256": "04efb7c5f194d2b0b17eaa231dac2155fd7764de4d39ccc9cc79e2e71682ae4e"
+      },
+      "qrels": {
+        "path": "ru-qrels/dev-00000-of-00001.parquet",
+        "bytes": 107515,
+        "sha256": "0e33fe9858b35abf534e8582715950c7a86dcd1639f4eed26a5670a2325b276a"
+      },
+      "queries": {
+        "path": "ru-queries/dev-00000-of-00001.parquet",
+        "bytes": 53139,
+        "sha256": "1f2b908ec459217efa8287d9fffc4d7e869cdfb57e860dd47b4c7acc50e9b510"
+      }
+    }
+  },
+  "MIRACLReranking": {
+    "repository": "mteb/MIRACLReranking",
+    "revision": "d11a14c74e8bd448cedab0c1d9a720040535f228",
+    "mteb_source": "https://github.com/embeddings-benchmark/mteb/blob/46003a16451d7221b9df6c435311480a3b5d6ebd/mteb/tasks/reranking/multilingual/miracl_reranking.py",
+    "files": {
+      "corpus": {
+        "path": "ru-corpus/dev-00000-of-00001.parquet",
+        "bytes": 52914135,
+        "sha256": "80c59e8dddbb8614bbb52ec9fe948de57bf762a6e9520970bb66b5d0d8581b1e"
+      },
+      "qrels": {
+        "path": "ru-qrels/dev-00000-of-00001.parquet",
+        "bytes": 792152,
+        "sha256": "3644cc0f2565777ed94ce9d044d3fd94cca065ffccc46437b8b45c21c187a408"
+      },
+      "queries": {
+        "path": "ru-queries/dev-00000-of-00001.parquet",
+        "bytes": 67535,
+        "sha256": "b2db8886d0f40671c9e72aac59e2e72c14069c1b83be378dc9c18b8e12bbd647"
+      },
+      "top_ranked": {
+        "path": "ru-top_ranked/dev-00000-of-00001.parquet",
+        "bytes": 656671,
+        "sha256": "a6aa5c63c9ee9c20c8183272f0322308e135161b2046c32792c24a4dd642610e"
+      }
+    }
+  },
+  "RuBQRetrieval": {
+    "repository": "ai-forever/rubq-retrieval",
+    "revision": "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+    "mteb_source": "https://github.com/embeddings-benchmark/mteb/blob/46003a16451d7221b9df6c435311480a3b5d6ebd/mteb/tasks/retrieval/rus/ru_bq_retrieval.py",
+    "files": {
+      "corpus": {
+        "path": "data/corpus.jsonl.zip",
+        "bytes": 13658222,
+        "sha256": "e85e25931deacb6e6406bb4431c73098a29b405d11073f0ef44f9ada5f401ca8"
+      },
+      "queries": {
+        "path": "data/queries.jsonl",
+        "bytes": 188000,
+        "git_blob_sha1": "4d95f21b6321c4e928647006ec92d219363c712f"
+      },
+      "qrels": {
+        "path": "data/test.jsonl",
+        "bytes": 154718,
+        "git_blob_sha1": "cf80b33466ddfc3c29878802dedbb327b6ede6a4"
+      }
+    }
+  },
+  "RuBQReranking": {
+    "repository": "mteb/RuBQReranking",
+    "revision": "e8233e2234f8b24ab47f203b69d1161c3c0bc5a1",
+    "mteb_source": "https://github.com/embeddings-benchmark/mteb/blob/46003a16451d7221b9df6c435311480a3b5d6ebd/mteb/tasks/reranking/rus/ru_bq_reranking.py",
+    "files": {
+      "corpus": {
+        "path": "corpus/test-00000-of-00001.parquet",
+        "bytes": 16022132,
+        "sha256": "ebd7361a313bcc49388a008a64c5d3bf04a08298f8d5fbe5762fff574a3db03f"
+      },
+      "qrels": {
+        "path": "data/test-00000-of-00001.parquet",
+        "bytes": 259589,
+        "sha256": "5f5a52acebfc27be46b4478259e2ccf5345ad7fb5c78cef090793d3628efceef"
+      },
+      "queries": {
+        "path": "queries/test-00000-of-00001.parquet",
+        "bytes": 73135,
+        "sha256": "a669cba239e792dadafae13d8b56421363fec3dcd96a89b451fa93819a403a32"
+      },
+      "top_ranked": {
+        "path": "top_ranked/test-00000-of-00001.parquet",
+        "bytes": 252775,
+        "sha256": "f3f82ab56237ac080446a2b63ed71de40a4b676bd6ca8dbf2028079b440c9456"
+      }
+    }
+  }
+}
