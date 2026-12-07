@@ -1,0 +1,20 @@
+{
+  "version": "independent-lemma-bm25-1",
+  "first_freeze": "9baa201eeaa64bf2b27ffe86bf8fd41f125c02f89713e5bd8a5d40aeec02e25b",
+  "first_release": "aa33ddab0feb90fc1a1a61bbe3c903b94aa05ebce2dd7ab162764c656f1441d4",
+  "tasks": ["MIRACLRetrievalHardNegatives.v2", "RuBQRetrieval", "MIRACLReranking", "RuBQReranking"],
+  "candidate": "BM25 with the fixed cycle-one clean one-lemma UD mapping, fallback literal namespace, one contribution per distinct normalized query term",
+  "baseline": "BM25 on surface forms, identical tokenizer, reference document population, length normalization and candidate pools",
+  "numeric_parity": "Use the same float64 expression and order in both arms. Iterate sorted unique query forms, deduplicate their mapped terms in first-occurrence order. Check historical development scores before scoring any external query.",
+  "bm25": {"k1": 1.2, "b": 0.75, "idf": "log(1+(N-df+0.5)/(df+0.5)), df and mean length frozen per published task on all its document rows; unseen term df=0"},
+  "primary": "Mean paired change in neutral query metric on all eligible new questions per task; equal query weight, uniform expectation over exact score ties",
+  "family_alpha": 0.05,
+  "min_control_groups": 30,
+  "inference": "Four two-sided group-clustered intervals with Bonferroni family correction. Improvement requires every lower bound >0. An upper bound <0 establishes deterioration for that task. Otherwise keep inconclusive.",
+  "historical": "All four original published runs are descriptive; validate the matched form baseline against cycle one and lemma BM25 against the two stored development runs",
+  "independence": "Transitive closure of source questions, cycle-one groups, NFKC casefolded alphanumerics with yo folded to ye, equal unordered sets of >=4 distinct words and character-trigram set Jaccard >=0.8. Exclude every component reaching any cycle-one question in either split of any task. No new partitions of old questions.",
+  "retrieval": "All eligible external native positive-annotated questions. Rank every original corpus row (219114 or 56826). Retain only native self exclusions if applicable. Out-of-corpus positives contribute to full IDCG and zero gain. Retain zero-reachable cases.",
+  "reranking": "RuBQ dev: use original positive and at least nine negatives rule, restore full paragraph lists. MIRACL train: the published MTEB converter requires at least one native positive and one native negative before first-stage selection. Use native BM25 top100 from the author index, verify eligible dev candidate sets, keep zero-ideal lists and binary grade by exact published positive text. If native run cannot be reproduced, disclose a distinct adaptation over the judged list. Never inject positives into a top100 pool.",
+  "secondary": "Report TREC ID tie handling, positive-reachable queries and queries with both a reachable positive and another candidate. Secondary results do not select a ranker.",
+  "no_tuning": "No new hyperparameters, fitted scoring parameters, model runs or alternative rankers selected on the external outcomes."
+}
