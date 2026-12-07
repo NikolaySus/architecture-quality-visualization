@@ -1,0 +1,21 @@
+{
+  "version": "lemma-channel-encoder-quality-v1",
+  "tasks": ["MIRACLRetrievalHardNegatives.v2", "RuBQRetrieval", "MIRACLReranking", "RuBQReranking"],
+  "models": ["cointegrated/rubert-tiny2", "intfloat/multilingual-e5-small", "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"],
+  "inputs": {
+    "representations/active.json": "d44dfc81cb5a58b9ebe71811d1892cbd023cfc5f5979ade09f7cdb1ecdf2f1dd",
+    "bm25_second/active.json": "57cd2f7eb7f4f43180270141a9f5bb9b46fe5b682e36b448285419d489b69b27",
+    "model_validation/active.json": "a3dcb38e55070d780c9a17d4242233df44b45e6acb5fd3a543b87f298a250c94"
+  },
+  "probe_directory": "probes/f88e13e9fc1722b1dff767297e04547999f69cb0de048862342d4a17a026f424/ddd42a2aa7a6644fc16dcc3ab80e8c0d8db198c0a65023effff6c95bad79849f",
+  "probe_report_sha256": "61affd3d3981f087901f42a1da942aae5b22f2e02d7746bffa91a68bf94b43e0",
+  "model_signal": "Use all 36 frozen Russian contrast triplets equally, independent of B. Compute a=(wins+0.5*ties)/36; r=clip(2*a-1,0,1). This fixed model signal is shared between both forecasts.",
+  "primary_readout": "No training. For each question and encoder, ceiling u is best achievable metric on its pool relative to all required judgments. Forecast s+r*(u-s). Baseline s=form BM25 neutral metric; augmented s=(form+lemma)/2. The interpolation is a research assumption, fixed before encoder outcomes on the external sample. No target-task model activation in either forecast.",
+  "external_sample": {"groups_per_task": 128, "prefix": "lemma-quality-control-v1/", "rule": "sort eligible external groups by (sha256(UTF8(prefix+group)), group) in each task. Keep all queries from the first 128 groups. No outcome-based selection."},
+  "primary_endpoint": "For each external task take the equally weighted mean over the three encoders of |mean_q forecast - mean_q measured|. Improvement = baseline error minus augmented error. Mean over questions including zero-reachable cases. Report both means and errors for every individual encoder.",
+  "interval": {"family_alpha": 0.05, "comparisons": 4, "replicates": 20000, "seed": 20261208, "rule": "Paired percentile bootstrap, resample question groups with replacement, preserve all their queries and three models together; recompute the nonlinear aggregate MAE difference each draw; Bonferroni four two-sided intervals. Fixed encoder panel. Decision improved iff lower>0, worse iff upper<0, otherwise inconclusive."},
+  "original": "All original published queries: descriptive full-benchmark aggregate prediction (original benchmark distributions) and query errors. Historical labels had been examined in the first cycle.",
+  "diagnostic_readout": "Incremental feature diagnostic using ridge alpha=10, first-cycle development preprocessing, fitted once per left-out encoder on the two other encoders and dev queries pooled across four tasks. Test only against new questions and the held-out model. Inputs: log1p(pool_size,qlen,doclen_mean,nrel_inside), form BM25, ceiling, reranking flag, MAP flag, fixed model signal. Augmented adds just lemma BM25. Cap both forecasts at the feasible ceiling. Report aggregate and query MAE. This is a diagnostic readout, separate from the untrained operator.",
+  "secondary": "Report query MAE, systematic bias and mean absolute error after within-model centering as descriptive checks. For external MIRACL retrieval also show reachable group. Panel of all dense open weight models with all four official aggregates: untrained task-only baseline mean of official form BM25, augmented (official form+lemma)/2. Report absolute error, ties/wins/losses; same level shift for every model, no inference treating models as independent realizations of the channel.",
+  "scope": "Check the incremental value of a benchmark feature conditional on these readouts and model panel. Keep earlier representations, dense labels and source corpora immutable. Validation may evaluate encoders on the external sample solely to obtain ground truth."
+}
