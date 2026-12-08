@@ -1,0 +1,144 @@
+{
+  "models": {
+    "DeepPavlov/rubert-base-cased": {
+      "family": "rubert-deeppavlov",
+      "files": {
+        "config.json": [
+          642,
+          "059b127faf4cce975eee0321b69253a56697cb79"
+        ],
+        "pytorch_model.bin": [
+          714355318,
+          "e5691c9cb13c98d396ae2e584f4d01a098fc9416a882425ece4359b807730890"
+        ],
+        "special_tokens_map.json": [
+          112,
+          "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+        ],
+        "tokenizer_config.json": [
+          24,
+          "57f1746bbcd1842e6a2a4d8c948d309e8d09ecde"
+        ],
+        "vocab.txt": [
+          1649718,
+          "125c9ef1fb9b0a17fae70893ac6d3be2433e579f"
+        ]
+      },
+      "pooling": "mean",
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "4036cab694767a299f2b9e6492909664d9414229",
+      "targets": {
+        "MIRACLReranking": [
+          "a6bd0af44f55ca8266ec0151df7dfa6e77c8efc679cc7cd96705cfd79d3c465b",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "9afa87fff6c7715b37700504a3a36b68f5087825a5695012e6328c5d43b2873d",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "bf951a0c9ac7d8c641cf03b3d2b02a809197139dfb7e0a936453765c2f1900c7",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.12.49",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "c1eaad7d3129f48fc15c2e4927ad5f0657d3a467d299f507810b46eecf72384e",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.12.49",
+          "ndcg_at_10"
+        ]
+      }
+    },
+    "DeepPavlov/rubert-base-cased-sentence": {
+      "family": "rubert-deeppavlov",
+      "files": {
+        "config.json": [
+          642,
+          "059b127faf4cce975eee0321b69253a56697cb79"
+        ],
+        "pytorch_model.bin": [
+          711456784,
+          "b9cbb490313afeacc1f62def5cdfdf2541736f65e1bf5c6fb7f017210139359c"
+        ],
+        "special_tokens_map.json": [
+          112,
+          "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+        ],
+        "tokenizer_config.json": [
+          24,
+          "57f1746bbcd1842e6a2a4d8c948d309e8d09ecde"
+        ],
+        "vocab.txt": [
+          1649718,
+          "125c9ef1fb9b0a17fae70893ac6d3be2433e579f"
+        ]
+      },
+      "pooling": "mean",
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "78b5122d6365337dd4114281b0d08cd1edbb3bc8",
+      "targets": {
+        "MIRACLReranking": [
+          "e35b6ad18c3e9465eff4adfcf7293fd93a84bab4583ff89fc844c8bdbcaab800",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "387c2dae1cabd175fc41cfd3c94d9f90817506f2899e242fbf443b01cfd678b5",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "f05e90a29e263ba43d275547db81d7e67152ad4a9647430399957c25ca8c5a29",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.12.49",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "90d43530e270a16b147df986b4aa294000eb11768ca3e3563faf9025567d6e80",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.12.49",
+          "ndcg_at_10"
+        ]
+      }
+    }
+  },
+  "results_commit": "f19e32b2c0bd4db92c8ce19facdcd0ada9067530",
+  "results_repository": "embeddings-benchmark/results",
+  "rule": "Separate predeclared Russian pair of published DeepPavlov bare encoders with identical BERT config and WordPiece vocabulary. Default SentenceTransformers bare-encoder pooling, empty prompts; no quality-dependent selection.",
+  "task_axes": {
+    "MIRACLReranking": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "MIRACLRetrievalHardNegatives.v2": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "RuBQReranking": [
+      "test",
+      "default",
+      "map_at_1000"
+    ],
+    "RuBQRetrieval": [
+      "test",
+      "default",
+      "ndcg_at_10"
+    ]
+  },
+  "version": "exact-graph-rubert-1"
+}

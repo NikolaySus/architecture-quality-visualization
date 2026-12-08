@@ -1,0 +1,188 @@
+{
+  "models": {
+    "ai-forever/sbert_large_mt_nlu_ru": {
+      "family": "sbert-ru-nlu",
+      "files": {
+        "1_Pooling/config.json": [
+          297,
+          "b68441c3f37d8bee79501ca0afe536bf19753928"
+        ],
+        "config.json": [
+          866,
+          "b1cfd8193ebccd6d70cb09c62038688034bdb70e"
+        ],
+        "config_sentence_transformers.json": [
+          195,
+          "9e827a9da021fb047544662984d109711004d609"
+        ],
+        "model.safetensors": [
+          1707679808,
+          "753539b83bc0ba58ec1606359c6ceb148495512db72f731a5d2af045a4af1c6b"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          125,
+          "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+        ],
+        "tokenizer.json": [
+          3714602,
+          "4e13f84a05e2b09b48cdc8bc13de1e2568522b3f"
+        ],
+        "tokenizer_config.json": [
+          1242,
+          "75305659f7795d4549f0e23688b52fa20a32f925"
+        ],
+        "vocab.txt": [
+          1780720,
+          "77c387fcb3534a739615ef9832b4ca1b054193ab"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "05300876c2b83f46d3ddd422a7f17e45cf633bb0",
+      "targets": {
+        "MIRACLReranking": [
+          "2a01f98ed5b7833d0b364b0dcbfb6375fae7007e918b30aa6d7e981ad392327d",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "27a7db2a754a3b158ddbdaedc423255a856df65847672a09e7f0c87ef3085053",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "592917593884ad41c80cc5accbdcb08587f068465305d06d5dc317db80953138",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.14.12",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "955caf8c9b700a55d566224e45874b2695e34f3a6655eaeae82f4f6041ac91e6",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.14.12",
+          "ndcg_at_10"
+        ]
+      }
+    },
+    "ai-forever/sbert_large_nlu_ru": {
+      "adapted_from": "google/bert_uncased_L-12_H-768_A-12",
+      "family": "sbert-ru-nlu",
+      "files": {
+        "1_Pooling/config.json": [
+          297,
+          "b68441c3f37d8bee79501ca0afe536bf19753928"
+        ],
+        "config.json": [
+          863,
+          "27bf07fc5036b43c9da117c3610493a3fd672d54"
+        ],
+        "config_sentence_transformers.json": [
+          195,
+          "9e827a9da021fb047544662984d109711004d609"
+        ],
+        "model.safetensors": [
+          1707679808,
+          "cea5e5ebffd98391d7c119f2d35a50e546aad6aea7c883bb584754874d27f622"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          125,
+          "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+        ],
+        "tokenizer.json": [
+          3714602,
+          "4e13f84a05e2b09b48cdc8bc13de1e2568522b3f"
+        ],
+        "tokenizer_config.json": [
+          1270,
+          "f10ebbb60eb4fd940ceaae54ccc075f2ef009b9f"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "af977d5dfa46a3635e29bf0ef383f2df2a08d47a",
+      "targets": {
+        "MIRACLReranking": [
+          "f0d7e51ab12e3a089c86193b73a9cf186ad486d0f771ddc0c9f788f699ceda2b",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "29b519f1de47bc1bfe335b04349a619dfdf454eccde590705c53812f74deeabf",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "0d57bea04fd2907d8787aa6e615dd05d94721ff16d11ba18413935b76d3ba5b5",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.14.12",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "77afb9e9454847ac47a998a80166390ce1928cc49b544fd3941928e48d5a8b1e",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.14.12",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    }
+  },
+  "order": [
+    "ai-forever/sbert_large_nlu_ru",
+    "ai-forever/sbert_large_mt_nlu_ru"
+  ],
+  "results_commit": "f19e32b2c0bd4db92c8ce19facdcd0ada9067530",
+  "results_repository": "embeddings-benchmark/results",
+  "task_axes": {
+    "MIRACLReranking": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "MIRACLRetrievalHardNegatives.v2": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "RuBQReranking": [
+      "test",
+      "default",
+      "map_at_1000"
+    ],
+    "RuBQRetrieval": [
+      "test",
+      "default",
+      "ndcg_at_10"
+    ]
+  },
+  "version": "sber-explicit-token-limit-1"
+}

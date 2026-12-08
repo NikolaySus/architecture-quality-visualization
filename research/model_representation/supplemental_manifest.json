@@ -1,0 +1,184 @@
+{
+  "models": {
+    "Snowflake/snowflake-arctic-embed-m": {
+      "family": "snowflake-arctic-medium",
+      "files": {
+        "1_Pooling/config.json": [
+          296,
+          "1b013adee922cdde26976d6e46f4ec75a651dfdf"
+        ],
+        "config.json": [
+          738,
+          "7926f2c874ad326f5f309f7ff83bd46de34b1bc3"
+        ],
+        "config_sentence_transformers.json": [
+          252,
+          "2e9c472726c0666138ddab93df294741a12c9892"
+        ],
+        "model.safetensors": [
+          435588776,
+          "059905097862be303c51fc88d6976d27e3006ac59786cc750478043c4eb91b3a"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          107,
+          "92b994c59decbf5c50668547640fe9a0b4e639d5"
+        ],
+        "special_tokens_map.json": [
+          695,
+          "9bbecc17cabbcbd3112c14d6982b51403b264bfa"
+        ],
+        "tokenizer.json": [
+          711649,
+          "3c0e6344ec45a9a6e5a621d6711baf109c2d9f87"
+        ],
+        "tokenizer_config.json": [
+          1381,
+          "3772ddb2c7fa37c7836b04d062dc319f095deabe"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "pooling": "cls",
+      "prompts": {
+        "passage": "",
+        "query": "Represent this sentence for searching relevant passages: "
+      },
+      "revision": "cc17beacbac32366782584c8752220405a0f3f40",
+      "targets": {
+        "MIRACLReranking": [
+          "aa250b382927a7c4f77b22b413a386e67f52ef78e382f565fc71cd54ba732232",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "b8e09b95749adbf191cf76882b597f54d4d1af85dd6a18d355050d3728b1a91f",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "5ea95384dcecb71b28990c3927fb28a66eb09300922a36618b333a0cc42c824e",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "16eb4d34536aed19733274bd745ca0fdac1468bc11fe9b093b5342ffc9134d15",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      }
+    },
+    "Snowflake/snowflake-arctic-embed-m-v1.5": {
+      "family": "snowflake-arctic-medium",
+      "files": {
+        "1_Pooling/config.json": [
+          297,
+          "d13b5540446118de253496d709e71e1e15bc3094"
+        ],
+        "config.json": [
+          738,
+          "76c4d32c03b89e09f3b0a193207a598c8352e9c4"
+        ],
+        "config_sentence_transformers.json": [
+          253,
+          "03c8a1373220d4a8c0dbd33aae85db08531dc6d2"
+        ],
+        "model.safetensors": [
+          435588776,
+          "463d27a3e88a748997316367c419bbdab4d809300a5f24b9b19ba9b2dc08ffdd"
+        ],
+        "modules.json": [
+          350,
+          "a32b46a13926a0aeb8367448eef21d776acd09b9"
+        ],
+        "sentence_bert_config.json": [
+          54,
+          "42d076262fe42eec1f923135b424c5a2bada7931"
+        ],
+        "special_tokens_map.json": [
+          695,
+          "9bbecc17cabbcbd3112c14d6982b51403b264bfa"
+        ],
+        "tokenizer.json": [
+          711649,
+          "3c0e6344ec45a9a6e5a621d6711baf109c2d9f87"
+        ],
+        "tokenizer_config.json": [
+          1381,
+          "3772ddb2c7fa37c7836b04d062dc319f095deabe"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "pooling": "cls",
+      "prompts": {
+        "passage": "",
+        "query": "Represent this sentence for searching relevant passages: "
+      },
+      "revision": "97eab2e17fcb7ccb8bb94d6e547898fa1a6a0f47",
+      "targets": {
+        "MIRACLReranking": [
+          "66ba1b1f0583394bc17880ca45882a7835d1f495054f57e62406590c72a859f9",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "2083266b36d126cdfd28efa8fc95ef25d4743648f8c29492b365eeca9d227f79",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "ba710210e0afde1e28d3f068e2d905bcf47afa4cc41fd469b027584afa4e9beb",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "88b746972de5f0fbe2833118a2b55e64aca88be9c730a3499493d62333b967cb",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      }
+    }
+  },
+  "results_commit": "f19e32b2c0bd4db92c8ce19facdcd0ada9067530",
+  "results_repository": "embeddings-benchmark/results",
+  "rule": "Prespecified Snowflake medium release pair v1 and v1.5. Compare iff structure_sha256, tokenizer and exact role recipes coincide. Descriptive, single family; never search pairs conditional on scores.",
+  "task_axes": {
+    "MIRACLReranking": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "MIRACLRetrievalHardNegatives.v2": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "RuBQReranking": [
+      "test",
+      "default",
+      "map_at_1000"
+    ],
+    "RuBQRetrieval": [
+      "test",
+      "default",
+      "ndcg_at_10"
+    ]
+  },
+  "version": "exact-graph-1"
+}

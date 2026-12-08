@@ -1,0 +1,1802 @@
+{
+  "frame": "Purposive cross-language small/base/large BERT, RoBERTa and XLM-R controls with all four task results at a common model revision. Prior three encoders flagged. Selection uses model IDs, file availability, topology and ancestry, never numeric scores or leaderboard rank. Not a random sample.",
+  "grouping": "Predeclared conservative clusters. Merge EN and multilingual MiniLM/E5, their downstream adaptations and Arctic because a shared training series or documented upstream checkpoint bridges these lines. BGE and MedEmbed share a direct adaptation; rubert-tiny-turbo descends from rubert-tiny2. Group competing parameter sizes within GTE and Granite lines. Clusters are a sensitivity device; unreported ancestry may remain.",
+  "models": {
+    "BAAI/bge-base-en-v1.5": {
+      "adapted_from": null,
+      "family": "bge-medembed",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "da5bfd57e34ca45582e4bdbaa3e6deb9efffa08d"
+        ],
+        "config.json": [
+          777,
+          "09a8200d8a549a3b9dba53b67156ca26810cc720"
+        ],
+        "config_sentence_transformers.json": [
+          124,
+          "dcb0c0d97d09b930d13600b1a773ddb27e441aab"
+        ],
+        "model.safetensors": [
+          437955512,
+          "c7c1988aae201f80cf91a5dbbd5866409503b89dcaba877ca6dba7dd0a5167d7"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          52,
+          "ea85692bff64b0d1917833c31ddbca8ab10f5455"
+        ],
+        "special_tokens_map.json": [
+          125,
+          "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+        ],
+        "tokenizer.json": [
+          711396,
+          "688882a79f44442ddc1f60d70334a7ff5df0fb47"
+        ],
+        "tokenizer_config.json": [
+          366,
+          "37fca74771bc76a8e01178ce3a6055a0995f8093"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": "Represent this sentence for searching relevant passages: "
+      },
+      "revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+      "targets": {
+        "MIRACLReranking": [
+          "8b179c9f9065600ba003f3284d977c899d92ee619258597d461d4663ee26d7aa",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "4a78cf5adc4325b484df54084180241e2d04569f00fb994dc383edb43a5b1d3e",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "540a1eaba57c29a856513063443d74d6b6258e4eac222c8f727683686496391e",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "c8e2934e7b3cc0042a9f1b4c173cf081ff62e1d2033559fb96fa63b993ca17ae",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "BAAI/bge-small-en-v1.5": {
+      "adapted_from": null,
+      "family": "bge-medembed",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "1da070f0993788c8851a652170ff013aa54dd519"
+        ],
+        "config.json": [
+          743,
+          "3992bf890728a92476c700e6e657fd696eb94160"
+        ],
+        "config_sentence_transformers.json": [
+          124,
+          "dcb0c0d97d09b930d13600b1a773ddb27e441aab"
+        ],
+        "model.safetensors": [
+          133466304,
+          "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          52,
+          "ea85692bff64b0d1917833c31ddbca8ab10f5455"
+        ],
+        "special_tokens_map.json": [
+          125,
+          "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+        ],
+        "tokenizer.json": [
+          711396,
+          "688882a79f44442ddc1f60d70334a7ff5df0fb47"
+        ],
+        "tokenizer_config.json": [
+          366,
+          "37fca74771bc76a8e01178ce3a6055a0995f8093"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": "Represent this sentence for searching relevant passages: "
+      },
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "targets": {
+        "MIRACLReranking": [
+          "d6238d7a4c9474b1acd7ea3a11ec220974fe67b40cd7ee0d16f78afc44ec25c1",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "3c347569df3ce6b6fd9949d30040feeed4d50d652e19eddfac9355fda39ae2fe",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "3afced21927e25823556c6750c49de38d76b0833f761dbba2159822e8771c232",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "3da571d5e8e438d9cc0dc28c46f0fa4a2a00f3623fc9d6acf9535093877a90a0",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "Mihaiii/gte-micro": {
+      "adapted_from": null,
+      "family": "gte",
+      "files": {
+        "1_Pooling/config.json": [
+          296,
+          "a97f8d140b6aee43dfac9fc4521b2842657c5608"
+        ],
+        "config.json": [
+          594,
+          "92e28299be0e81b3d5463dad4cc3f721f798d0dc"
+        ],
+        "config_sentence_transformers.json": [
+          171,
+          "e2ed289429d48118f8683d516178f9eb4dcfbd8b"
+        ],
+        "model.safetensors": [
+          69565312,
+          "828c559890787cd0424b8b93408abac7354a128c86005a28edcd022916dc1237"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          695,
+          "9bbecc17cabbcbd3112c14d6982b51403b264bfa"
+        ],
+        "tokenizer.json": [
+          711649,
+          "3c0e6344ec45a9a6e5a621d6711baf109c2d9f87"
+        ],
+        "tokenizer_config.json": [
+          1461,
+          "74c793e2f52c88ef2ff4eb8d4a463cb86b09384c"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "6fd2397cb9dfa7c901aedf9a2a44d3c888ccafdd",
+      "targets": {
+        "MIRACLReranking": [
+          "dbcdd5aec6880f13a721e2811b35e135bf6c871ce49541a8009c24a0ed359f72",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "8448602b80518d3e8cf345a548cd9a53ac42b33af495f51638ffe379bd2c88ba",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "e8ee9252089b2db6c52b51b013decb4d6bc122dcbb5adf4132fe39df70308a3f",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "20c495b4109b840d9c137d3e8b2e6c732f02b85e572a63b79f002e44f7651412",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "Omartificial-Intelligence-Space/Arabic-MiniLM-L12-v2-all-nli-triplet": {
+      "adapted_from": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          296,
+          "a97f8d140b6aee43dfac9fc4521b2842657c5608"
+        ],
+        "config.json": [
+          701,
+          "e8b2fc203913ca5ffd15d6af3050988ac43eb85b"
+        ],
+        "config_sentence_transformers.json": [
+          201,
+          "137afb977c5c0d1e136415d6a7f2ca96b15a776e"
+        ],
+        "model.safetensors": [
+          470637416,
+          "9c090a115c8104c91dbb786f9b26bdd877a9d293daae34d5e9df0da95c39dacb"
+        ],
+        "modules.json": [
+          229,
+          "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "5fd10429389515d3e5cccdeda08cae5fea1ae82e"
+        ],
+        "special_tokens_map.json": [
+          964,
+          "b1879d702821e753ffe4245048eee415d54a9385"
+        ],
+        "tokenizer.json": [
+          17082987,
+          "cad551d5600a84242d0973327029452a1e3672ba6313c2a3c3d69c4310e12719"
+        ],
+        "tokenizer_config.json": [
+          1416,
+          "5e0f0cc0a340743c8d53f22bda34095c784943d5"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "6916465c43b984e955aa6dc72851474f0128f428",
+      "targets": {
+        "MIRACLReranking": [
+          "b04d79acaf162745713d6030aa200c5c9ce5efd0ac41d7398cc237afa8de449c",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "ea17bf920eee6f31b4191afd4bce44c8a7dea1ae0c5f25c143853db205108759",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "cfc30422db5a750555fec0e783e51e554492ce1481509dc50aaa71bd5d961bcd",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "077f457a2ca32cf1e6f3eefd4cfc07c6e32e52f8a0df92bdd604be87e6b6dcbe",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "Omartificial-Intelligence-Space/Marbert-all-nli-triplet-Matryoshka": {
+      "adapted_from": "UBC-NLP/MARBERTv2",
+      "family": "arabic-bert",
+      "files": {
+        "1_Pooling/config.json": [
+          296,
+          "9213783a33aa495a3c2d3791c7c5888d90607a4e"
+        ],
+        "config.json": [
+          850,
+          "b533459645e3603aa1cffe23903c5b5a0a8a8daa"
+        ],
+        "config_sentence_transformers.json": [
+          205,
+          "03cd6ca5efecc7dcc7c59ad1453129aa0b11b7ef"
+        ],
+        "model.safetensors": [
+          651387752,
+          "ac940b9ab9d5485266ba50d751eac2866fbd83a04405a3be723d22a441b8cfce"
+        ],
+        "modules.json": [
+          229,
+          "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          125,
+          "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+        ],
+        "tokenizer.json": [
+          2691488,
+          "0d5b28130a15cb4d7dad9dadddda44f81144680a"
+        ],
+        "tokenizer_config.json": [
+          1262,
+          "bbce9fa82eca443b80202bf05a69390a9d600a41"
+        ],
+        "vocab.txt": [
+          1099714,
+          "d343b7b9b8071d9b7c43ba430feb53491b7fb5e9"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "ecf3274e164f057c4a3dd70691cae0265d87a9d0",
+      "targets": {
+        "MIRACLReranking": [
+          "a3cc2accb1bc056de375e654a8ccc388f0fb240446ab7fffba8edb86e2b953ff",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "9cc682f5bfc68094dea07d4e469078af253b0300763ce9fc21950e768dcd76c5",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "abe73cdddf91f400cfa3e0331b2a48dbb6000e5d0e4ce587d70b02cb93fd2db8",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "fd5a42c8419dc019d286a1b54ad88dd4f2c3812741dfe38c099f666d8c1c3381",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "Snowflake/snowflake-arctic-embed-s": {
+      "adapted_from": "intfloat/e5-small-unsupervised",
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          296,
+          "5b1256a0902fe55e1336668c39d24bc690c55eae"
+        ],
+        "config.json": [
+          703,
+          "44dc4d3c660fd87dd1147355d74614615ce0ea8f"
+        ],
+        "config_sentence_transformers.json": [
+          252,
+          "2e9c472726c0666138ddab93df294741a12c9892"
+        ],
+        "model.safetensors": [
+          132870584,
+          "0350e62666ee2403db0223fc7cef6293c951cc63d1d2e71468da9a5aea3b544a"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          107,
+          "92b994c59decbf5c50668547640fe9a0b4e639d5"
+        ],
+        "special_tokens_map.json": [
+          695,
+          "9bbecc17cabbcbd3112c14d6982b51403b264bfa"
+        ],
+        "tokenizer.json": [
+          711649,
+          "3c0e6344ec45a9a6e5a621d6711baf109c2d9f87"
+        ],
+        "tokenizer_config.json": [
+          1433,
+          "87037a042c056e895fa5f3faf777a0ec8bb92c49"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": "Represent this sentence for searching relevant passages: "
+      },
+      "revision": "d3c1d2d433dd0fdc8e9ca01331a5f225639e798f",
+      "targets": {
+        "MIRACLReranking": [
+          "c256bc9468b33a6c12220fd19f5b80d52f28059c2d173dbdfe06a5b72592d4c9",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "4ae2b5b76549cb2b601f751efcbe9151ad4d3c5b1b0856bd234213681bb1febc",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "4d0357d42649e4517a61e9e1f43247d29ec6528d8f27fadffdf000b66091ad0d",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "535f8069681f2437cf161e7206bb63e0de17ff919b9ea6d830862fe930c3c460",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "Snowflake/snowflake-arctic-embed-xs": {
+      "adapted_from": "sentence-transformers/all-MiniLM-L6-v2",
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          296,
+          "5b1256a0902fe55e1336668c39d24bc690c55eae"
+        ],
+        "config.json": [
+          737,
+          "bb0a1cae8500bd7868f8b29d62869170347dd61b"
+        ],
+        "config_sentence_transformers.json": [
+          252,
+          "2e9c472726c0666138ddab93df294741a12c9892"
+        ],
+        "model.safetensors": [
+          90272656,
+          "ee789e0b1d6ecbbd5ce37b474af556cc1a1319cee4417d9e3b11f82e90300706"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          107,
+          "92b994c59decbf5c50668547640fe9a0b4e639d5"
+        ],
+        "special_tokens_map.json": [
+          695,
+          "9bbecc17cabbcbd3112c14d6982b51403b264bfa"
+        ],
+        "tokenizer.json": [
+          711649,
+          "3c0e6344ec45a9a6e5a621d6711baf109c2d9f87"
+        ],
+        "tokenizer_config.json": [
+          1433,
+          "87037a042c056e895fa5f3faf777a0ec8bb92c49"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": "Represent this sentence for searching relevant passages: "
+      },
+      "revision": "742da4f66e1823b5b4dbe6c320a1375a1fd85f9e",
+      "targets": {
+        "MIRACLReranking": [
+          "45d732ebbd80d2e4be1067d1e7552dd02b32ad0d156a66cb33edd0c94c1319ef",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "930a24202307db4793dc2164a0dfc9108e4f8864bcb209e758b6c543d61048e4",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "1792a6edc0ad8cf6898d179f5b1e43bcdc047561b6d826ccb340fbe7830014b5",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "3e91bb46cc3b20e0cdb7f99623b403a63742eab3e21dea42fc6a9bb8ad224f02",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "abhinand/MedEmbed-small-v0.1": {
+      "adapted_from": "BAAI/bge-base-en-v1.5",
+      "family": "bge-medembed",
+      "files": {
+        "1_Pooling/config.json": [
+          296,
+          "5b1256a0902fe55e1336668c39d24bc690c55eae"
+        ],
+        "config.json": [
+          711,
+          "89aeff88b464d197e25b04ab0b37f84c31ec9dbf"
+        ],
+        "config_sentence_transformers.json": [
+          201,
+          "cdff8fe63a3ec951cd01d026080220672640fc3c"
+        ],
+        "model.safetensors": [
+          133462128,
+          "67b38b158c6904397d910a724d962d9be85cad9d89ba993ab59ec2b47cb6a3d9"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          695,
+          "9bbecc17cabbcbd3112c14d6982b51403b264bfa"
+        ],
+        "tokenizer.json": [
+          711396,
+          "688882a79f44442ddc1f60d70334a7ff5df0fb47"
+        ],
+        "tokenizer_config.json": [
+          1242,
+          "75305659f7795d4549f0e23688b52fa20a32f925"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "40a5850d046cfdb56154e332b4d7099b63e8d50e",
+      "targets": {
+        "MIRACLReranking": [
+          "6d66189de5c6422911e4b9a776d378d295d992315f923c88b3bc85b3df660876",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "a59ed847d54e2fc63da85ff8125dccbb89a4a88704e64fdcf4e94dccef8a8c88",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "10bb04f25a7f95a152c003738ff625b8a0c056e8401d33846ea173d96a4a4325",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "7e68bccb3885a770d3929014308a5e387368ee2c9f815446f9378599f0523e34",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "ai-forever/sbert_large_nlu_ru": {
+      "adapted_from": "google/bert_uncased_L-12_H-768_A-12",
+      "family": "sbert-ru-nlu",
+      "files": {
+        "1_Pooling/config.json": [
+          297,
+          "b68441c3f37d8bee79501ca0afe536bf19753928"
+        ],
+        "config.json": [
+          863,
+          "27bf07fc5036b43c9da117c3610493a3fd672d54"
+        ],
+        "config_sentence_transformers.json": [
+          195,
+          "9e827a9da021fb047544662984d109711004d609"
+        ],
+        "model.safetensors": [
+          1707679808,
+          "cea5e5ebffd98391d7c119f2d35a50e546aad6aea7c883bb584754874d27f622"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          125,
+          "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+        ],
+        "tokenizer.json": [
+          3714602,
+          "4e13f84a05e2b09b48cdc8bc13de1e2568522b3f"
+        ],
+        "tokenizer_config.json": [
+          1270,
+          "f10ebbb60eb4fd940ceaae54ccc075f2ef009b9f"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "af977d5dfa46a3635e29bf0ef383f2df2a08d47a",
+      "targets": {
+        "MIRACLReranking": [
+          "f0d7e51ab12e3a089c86193b73a9cf186ad486d0f771ddc0c9f788f699ceda2b",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "29b519f1de47bc1bfe335b04349a619dfdf454eccde590705c53812f74deeabf",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "0d57bea04fd2907d8787aa6e615dd05d94721ff16d11ba18413935b76d3ba5b5",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.14.12",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "77afb9e9454847ac47a998a80166390ce1928cc49b544fd3941928e48d5a8b1e",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.14.12",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "cointegrated/rubert-tiny2": {
+      "adapted_from": "cointegrated/rubert-tiny",
+      "family": "rubert-tiny",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "8b51cf1d75a6043bd054404a4dadb193aa739028"
+        ],
+        "config.json": [
+          693,
+          "26aa82492df46244bd53d5a520aa1d364d8d7966"
+        ],
+        "model.safetensors": [
+          117529600,
+          "26ebb6db2a68593c54c74902d7a74f332da66297693f965cc9f1b0af4abf3894"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          54,
+          "873e542d37f5047be0a1d2ee0e5006cdfa4b975b"
+        ],
+        "special_tokens_map.json": [
+          112,
+          "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+        ],
+        "tokenizer.json": [
+          1741842,
+          "9bb4171eb4d2379a4a3ec41c21841823ee229ecc"
+        ],
+        "tokenizer_config.json": [
+          401,
+          "0ca66644d7807a33e4f9ac11d47b7c39e6ce15e0"
+        ],
+        "vocab.txt": [
+          1080667,
+          "211012a925fc51581997b6d3ef047bcda9a842f4"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": true,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "dad72b8f77c5eef6995dd3e4691b758ba56b90c3",
+      "targets": {
+        "MIRACLReranking": [
+          "c31196c61a842fefcd6191f71bf9e5baee5e6d71f77fd268aaeab32e9e91b77d",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "8143166684d5c89707e3323a833314545cc66f21bb5ec866f3bd768cea94b53e",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "d5343c4bd0f58f4a3a9a69470d492cdd13147b16db651f54387190a4f1b51f0d",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.14.12",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "63c00dc0f7b12defaad85903e88d224c8612793dac0dfd0b053171e8a87a506e",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.14.12",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "ibm-granite/granite-embedding-107m-multilingual": {
+      "adapted_from": null,
+      "family": "ibm-granite",
+      "files": {
+        "1_Pooling/config.json": [
+          191,
+          "7bee187588eb931bb73f2ccf257e06f09d52a8a4"
+        ],
+        "config.json": [
+          734,
+          "4dd15d7888d2f177bf2f7c9d0faa40009ef60940"
+        ],
+        "modules.json": [
+          350,
+          "a32b46a13926a0aeb8367448eef21d776acd09b9"
+        ],
+        "pytorch_model.bin": [
+          770100451,
+          "30b74f885343f50c7769aac4df7a9f205c0eafe377d56401f80ba7ee5f20e78e"
+        ],
+        "sentence_bert_config.json": [
+          54,
+          "42d076262fe42eec1f923135b424c5a2bada7931"
+        ],
+        "sentencepiece.bpe.model": [
+          5069051,
+          "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+        ],
+        "special_tokens_map.json": [
+          238,
+          "9c1c545f1d1782ef68980dd2da0d08c4608ba7a6"
+        ],
+        "tokenizer.json": [
+          9081382,
+          "def7ff7fe58e8d7e8e5103a436c1c6ee3a38603d"
+        ],
+        "tokenizer_config.json": [
+          604,
+          "ee0d13ffa739bfb55403678dce039ef66c4637eb"
+        ]
+      },
+      "model_type": "xlm-roberta",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "47db56afe692f731540413c67dd818ff492277e7",
+      "targets": {
+        "MIRACLReranking": [
+          "5991c91e827823a53d3f403ebec1204d991dc7edcaf30e0e8b550293d5808ddc",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "fbdedc8d73eb16ca4244dc13e09556823e263e3aea7d88764576a53fc3fe9dda",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "f20437a5252afdd66a7243c26a96e6824368f0d29c7c37bc30438cf4facb6fc6",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "7f3bb3589dc90d32d900c20e7ab4b9d314162e9cfa1f7ca192e16013d8594924",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": [
+        "MIRACLReranking",
+        "MIRACLRetrievalHardNegatives.v2"
+      ]
+    },
+    "ibm-granite/granite-embedding-30m-english": {
+      "adapted_from": null,
+      "family": "ibm-granite",
+      "files": {
+        "1_Pooling/config.json": [
+          191,
+          "7bee187588eb931bb73f2ccf257e06f09d52a8a4"
+        ],
+        "config.json": [
+          682,
+          "d5f7e9f11bf22fbbbb59ce3b3c9ba2aa0aa14751"
+        ],
+        "merges.txt": [
+          456356,
+          "6636bda4a1fd7a63653dffb22683b8162c8de956"
+        ],
+        "modules.json": [
+          350,
+          "a32b46a13926a0aeb8367448eef21d776acd09b9"
+        ],
+        "pytorch_model.bin": [
+          60630897,
+          "75c8fffb9eed339923271999acc56019c9382db20234fa4a0e9c41c417c2c17b"
+        ],
+        "sentence_bert_config.json": [
+          54,
+          "42d076262fe42eec1f923135b424c5a2bada7931"
+        ],
+        "special_tokens_map.json": [
+          239,
+          "2ea7ad0e45a9d1d1591782ba7e29a703d0758831"
+        ],
+        "tokenizer.json": [
+          1355881,
+          "75801df688e89a96f642b98cbdd97288f5207518"
+        ],
+        "tokenizer_config.json": [
+          1336,
+          "74480dffd3256e4b3db712c26ebbfc8d943e9c0f"
+        ],
+        "vocab.json": [
+          798293,
+          "4ebe4bb3f3114daf2e4cc349f24873a1175a35d7"
+        ]
+      },
+      "model_type": "roberta",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "eddbb57470f896b5f8e2bfcb823d8f0e2d2024a5",
+      "targets": {
+        "MIRACLReranking": [
+          "4fce8954c6f6866c67d8b7f858bdf216bd7ec12e1f78b22b6150c4eec3c8b25c",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "8c4b1f8ad659f3a20a4649a87b12364195fb8a337bbd57c51f3d7d636c08a6cd",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "712da78f1581379bd2bf402a2ff0b83b2ad4c492bf89563d2eac3c4cb0e077bb",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "f6745457d8655f0724b472c9c98d1fa32f6319ed0b052f56604144a9f3a5ca32",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": [
+        "MIRACLReranking",
+        "MIRACLRetrievalHardNegatives.v2"
+      ]
+    },
+    "intfloat/e5-small-v2": {
+      "adapted_from": "intfloat/e5-small",
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          200,
+          "acbd4014202bf4dbc6c03229bcbeef7c4feafb58"
+        ],
+        "config.json": [
+          615,
+          "c5aba64a4d8f4c631ef0beddc89704232d2e649d"
+        ],
+        "model.safetensors": [
+          133466304,
+          "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1"
+        ],
+        "modules.json": [
+          387,
+          "ac2039abdf6ff023b27c919bb9675cfe378cb10f"
+        ],
+        "sentence_bert_config.json": [
+          57,
+          "4eca68d85ecd3034cf4174d8a4033a75344ea62d"
+        ],
+        "special_tokens_map.json": [
+          125,
+          "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+        ],
+        "tokenizer.json": [
+          711396,
+          "688882a79f44442ddc1f60d70334a7ff5df0fb47"
+        ],
+        "tokenizer_config.json": [
+          314,
+          "8046d4d4aff4529a10e0ad47043bdabd6304fb58"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "passage: ",
+        "query": "query: "
+      },
+      "revision": "dca8b1a9dae0d4575df2bf423a5edb485a431236",
+      "targets": {
+        "MIRACLReranking": [
+          "c0e4f9139859d66ca15d5d5a795f357943c739e63af6013c7f5b8df5353ab06a",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "82324e075cf94ba77a42a981275463a5e4ef1d8a13b60ad91c26c45db159649b",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "ce4375d028037d3bc7621376068953918be9a98081ccaa82b2b389aa6dd43ae1",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "8945312d9d2090cc4c3b236f22f96edf0b4223e63678247bb578358c560b0898",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "intfloat/multilingual-e5-base": {
+      "adapted_from": "FacebookAI/xlm-roberta-base",
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          200,
+          "2a824fa43c359360ecddb16808b539c6be892fef"
+        ],
+        "config.json": [
+          694,
+          "2b827c7eb80b3765ec6f465ab7cbfe173388c9dc"
+        ],
+        "model.safetensors": [
+          1112201288,
+          "a18a44fad1d0b46ded15928144138cff1135d5cc8233bdd90be5f18822de09a7"
+        ],
+        "modules.json": [
+          387,
+          "ac2039abdf6ff023b27c919bb9675cfe378cb10f"
+        ],
+        "sentence_bert_config.json": [
+          57,
+          "4eca68d85ecd3034cf4174d8a4033a75344ea62d"
+        ],
+        "sentencepiece.bpe.model": [
+          5069051,
+          "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+        ],
+        "special_tokens_map.json": [
+          280,
+          "d5698132694f4f1bcff08fa7d937b1701812598e"
+        ],
+        "tokenizer.json": [
+          17082660,
+          "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"
+        ],
+        "tokenizer_config.json": [
+          418,
+          "6de1940d16d38be9877bf7cc228c9377841b311f"
+        ]
+      },
+      "model_type": "xlm-roberta",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "passage: ",
+        "query": "query: "
+      },
+      "revision": "d13f1b27baf31030b7fd040960d60d909913633f",
+      "targets": {
+        "MIRACLReranking": [
+          "4ff6d6b4bd4f2033d71075533c5ed3b1da3d71f5bdfe53a902746369e140dd94",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "04ab85400b244e0af774b063018667d7ab95970373affd6b6a1ee3d40dc45462",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "b484232e348e228be3da2e93e59cfe4f5733e71e7b5f50a68f5bb24aa88a06e8",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.14.12",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "4dbece0373e62dc21a20fd70e1881be0ab4aa05805e4bbd6b073a08303ad4815",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.14.12",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": [
+        "MIRACLReranking",
+        "MIRACLRetrievalHardNegatives.v2"
+      ]
+    },
+    "intfloat/multilingual-e5-small": {
+      "adapted_from": "microsoft/Multilingual-MiniLM-L12-H384",
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          200,
+          "acbd4014202bf4dbc6c03229bcbeef7c4feafb58"
+        ],
+        "config.json": [
+          655,
+          "60a2a84020f1d74cc53ea9e8c4e91cf4af6c2b68"
+        ],
+        "model.safetensors": [
+          470641600,
+          "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477"
+        ],
+        "modules.json": [
+          387,
+          "ac2039abdf6ff023b27c919bb9675cfe378cb10f"
+        ],
+        "sentence_bert_config.json": [
+          57,
+          "4eca68d85ecd3034cf4174d8a4033a75344ea62d"
+        ],
+        "sentencepiece.bpe.model": [
+          5069051,
+          "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+        ],
+        "special_tokens_map.json": [
+          167,
+          "e0b1d18ecd0ae4ff1d47bd297d910c0cf83e504b"
+        ],
+        "tokenizer.json": [
+          17082730,
+          "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+        ],
+        "tokenizer_config.json": [
+          443,
+          "059214673d9d6d2ee319411e2ffec8c024b816d5"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": true,
+      "prompts": {
+        "passage": "passage: ",
+        "query": "query: "
+      },
+      "revision": "fd1525a9fd15316a2d503bf26ab031a61d056e98",
+      "targets": {
+        "MIRACLReranking": [
+          "8f2d8926c07e474a58e8182544908bfcbf7525032e2d5eb1be339f84751b65fe",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "c4df464ef7c3d2e9120182ea4a313d0c394201e819ce2742e25589d8fb78b658",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "acfad851e0daf6f1aa5e36e44dc7822c5a9c40c8f3b7a739e6e37838ab6b8be5",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.19.4",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "147960bfe8ce13c38aea79d0dc7ac03151804198f573c625d2483920c79f1437",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.19.4",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": [
+        "MIRACLReranking",
+        "MIRACLRetrievalHardNegatives.v2"
+      ]
+    },
+    "mixedbread-ai/mxbai-embed-large-v1": {
+      "adapted_from": null,
+      "family": "mixedbread",
+      "files": {
+        "1_Pooling/config.json": [
+          297,
+          "553a16bda12e2a6d2bb35de78c6ea264b7856e6a"
+        ],
+        "config.json": [
+          677,
+          "a055edb27107036dfc53cd7eacc150dd0142f070"
+        ],
+        "config_sentence_transformers.json": [
+          171,
+          "662a6dd2ede2fe192a3588cbec0ce891ad1891be"
+        ],
+        "model.safetensors": [
+          670328392,
+          "36bfa45da00eb762ef9feebe4cff315ec779efadd08da11846bef5ba5b59b8f8"
+        ],
+        "modules.json": [
+          229,
+          "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          695,
+          "9bbecc17cabbcbd3112c14d6982b51403b264bfa"
+        ],
+        "tokenizer.json": [
+          711396,
+          "688882a79f44442ddc1f60d70334a7ff5df0fb47"
+        ],
+        "tokenizer_config.json": [
+          1242,
+          "75305659f7795d4549f0e23688b52fa20a32f925"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": "Represent this sentence for searching relevant passages: "
+      },
+      "revision": "990580e27d329c7408b3741ecff85876e128e203",
+      "targets": {
+        "MIRACLReranking": [
+          "5157823649cdb097d4ed34cbccce8ac4864c4d79f379e2499f5deef43627c2b4",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "8f50faed4b76c07f184b13f22a3ca0b74ed0f02e50172a3ec01cf238cca7094f",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "b824c58acbd8fdc845bbf40307d0ad1b3dc7ba2e5a2cd26c5a9c6f29044df034",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "7bea11b32b97ae97a6327782991131b281712d4452ce678dd8ecf33a9cf6a87f",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.19.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "sdadas/mmlw-e5-small": {
+      "adapted_from": "intfloat/multilingual-e5-small",
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "1da070f0993788c8851a652170ff013aa54dd519"
+        ],
+        "config.json": [
+          681,
+          "42f1535ed479c31b41da33a50dcb90a81fb0b3a2"
+        ],
+        "config_sentence_transformers.json": [
+          127,
+          "1a6d66f1ed6b3766b15f0d7f3c0e465ca548ea53"
+        ],
+        "model.safetensors": [
+          470637416,
+          "1cc389cecd4b5458298bb8493f00de120a5b358caa4b3124c63bfcf2c529c9fd"
+        ],
+        "modules.json": [
+          229,
+          "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "sentencepiece.bpe.model": [
+          5069051,
+          "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+        ],
+        "special_tokens_map.json": [
+          167,
+          "e0b1d18ecd0ae4ff1d47bd297d910c0cf83e504b"
+        ],
+        "tokenizer.json": [
+          17082983,
+          "3ca5f734b9407eb910ec87ecf2a0325a7c5c3436836ba12c600b0ce787b8c3a6"
+        ],
+        "tokenizer_config.json": [
+          443,
+          "059214673d9d6d2ee319411e2ffec8c024b816d5"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "ff1298cb6d997f18b794d2f3d73cad2ba2ad739a",
+      "targets": {
+        "MIRACLReranking": [
+          "010bc8891b109fcdc2dba2493c5962e7886f5a208e5ebeb7e22d0e6e679f5e9e",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "7de13044acb6eeeb273bab16cbe5232f6f01fd8f1db2e7b1fff3f48c09ae6fc3",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "fe11254b6f2a446abc64fde4ec2df3e6e2a56f46189f5f781b123271514b0d67",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "b548ca09177a74ffda6e45640e06aafe5f163393bda76e668959992679aaca9a",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": [
+        "MIRACLReranking",
+        "MIRACLRetrievalHardNegatives.v2"
+      ]
+    },
+    "sdadas/mmlw-roberta-base": {
+      "adapted_from": "sdadas/polish-roberta-base-v2",
+      "family": "polish-roberta",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "da5bfd57e34ca45582e4bdbaa3e6deb9efffa08d"
+        ],
+        "config.json": [
+          718,
+          "7e5cb153d030dd5c3dcb1378236cd6c2f5dbd42b"
+        ],
+        "config_sentence_transformers.json": [
+          127,
+          "01e2f28792c42cddf27832cba5130b7e42d4902c"
+        ],
+        "model.safetensors": [
+          497793896,
+          "e6bd4532c2a7c9d2af267e52c7bb06bea8d124930115686a74c3e97e9d80955b"
+        ],
+        "modules.json": [
+          229,
+          "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          280,
+          "d5698132694f4f1bcff08fa7d937b1701812598e"
+        ],
+        "tokenizer.json": [
+          3355789,
+          "fa00b2edb71d6df34cf277c9cf0c450c5a50c34d"
+        ],
+        "tokenizer_config.json": [
+          379,
+          "73f97c242dbaeb7ffce9b170345a47a8d679877c"
+        ]
+      },
+      "model_type": "roberta",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "0ac7f23f6c96af601fa6a17852bd08d5136d6365",
+      "targets": {
+        "MIRACLReranking": [
+          "8d001b483ed01387770d3830490d6bf373f8f65df6227a27b1a5ee674ed19d42",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "cb95e527419f01a7f2a6f8a7536d6c599cdeab2eadf750eb1786e088bfea3226",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "f734833e9b19f510bddc2b74329d5cd95f872e22117514845731604bfbbc790a",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "b608bf6eff5b4e9cd0525eb8b674aeeb2c4e3fa2073fedf3aecd18c9658603ab",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "sentence-transformers/all-MiniLM-L6-v2": {
+      "adapted_from": null,
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+        ],
+        "config.json": [
+          612,
+          "72b987fd805cfa2b58c4c8c952b274a11bfd5a00"
+        ],
+        "config_sentence_transformers.json": [
+          116,
+          "fd1b291129c607e5d49799f87cb219b27f98acdf"
+        ],
+        "model.safetensors": [
+          90868376,
+          "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "59d594003bf59880a884c574bf88ef7555bb0202"
+        ],
+        "special_tokens_map.json": [
+          112,
+          "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+        ],
+        "tokenizer.json": [
+          466247,
+          "cb202bfe2e3c98645018a6d12f182a434c9d3e02"
+        ],
+        "tokenizer_config.json": [
+          350,
+          "c79f2b6a0cea6f4b564fed1938984bace9d30ff0"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "8b3219a92973c328a8e22fadcfa821b5dc75636a",
+      "targets": {
+        "MIRACLReranking": [
+          "8203714468a32f68a62b0544e634a82963d5752d9fc1694fe97e49ae0b98e236",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "857ecffd2e5e6627306afde13c9d3f2c3b66b0b76da8c565959de3379eb5e249",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "e71320d8036efe7592958639c013af1ed647c5d370263876ff1785bdc3c60495",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.12.75",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "659f9dd7103da481b0f52dc36fafe0ad53ca89e89ca1b9f14efa0fbc4ac3a7d1",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.12.75",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2": {
+      "adapted_from": null,
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+        ],
+        "config.json": [
+          645,
+          "c06d5b49495f044e6380e68a60538be17a6bd5d1"
+        ],
+        "config_sentence_transformers.json": [
+          122,
+          "b974b349cb2d419ada11181750a733ff82f291ad"
+        ],
+        "model.safetensors": [
+          470641600,
+          "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b"
+        ],
+        "modules.json": [
+          229,
+          "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "5fd10429389515d3e5cccdeda08cae5fea1ae82e"
+        ],
+        "sentencepiece.bpe.model": [
+          5069051,
+          "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+        ],
+        "special_tokens_map.json": [
+          239,
+          "2ea7ad0e45a9d1d1591782ba7e29a703d0758831"
+        ],
+        "tokenizer.json": [
+          9081518,
+          "2c3387be76557bd40970cec13153b3bbf80407865484b209e655e5e4729076b8"
+        ],
+        "tokenizer_config.json": [
+          480,
+          "0da3507018a1a1c625ff93179ff60bdb9202cc6c"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": true,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "bf3bf13ab40c3157080a7ab344c831b9ad18b5eb",
+      "targets": {
+        "MIRACLReranking": [
+          "06273dcb5829717c64e64d15112c2c5e74d35249c9dd75e86334169094ec0783",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "45b17178102ac13c64be972d7755d143c701699c9cac7bd391b2b0e544580dd7",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "51e65b1a93c9a1733b718fbf7f7ba5e9abcd3fc32b50566205a09ed6365b6b94",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.12.75",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "7c370d5bf21a78d56860f8da40fe71647a83d80d864a59340eee9af70c71e33d",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.12.75",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "sergeyzh/rubert-tiny-turbo": {
+      "adapted_from": "cointegrated/rubert-tiny2",
+      "family": "rubert-tiny",
+      "files": {
+        "1_Pooling/config.json": [
+          196,
+          "7d84bd06ea09b424f1116c756cc49ea1dc1d9e88"
+        ],
+        "config.json": [
+          712,
+          "150b36fd47488ebb258324e7e04578f1a7ef18b8"
+        ],
+        "model.safetensors": [
+          116781184,
+          "92ef89061050e29f478b5037430789109fece437a938fe1c4ab686828441d107"
+        ],
+        "modules.json": [
+          368,
+          "c02d0ed3297a8a1a1c5e8ba6488447ede321dc51"
+        ],
+        "sentence_bert_config.json": [
+          57,
+          "a21d7bf3f937b7e0cce35be60ed21eaaddeb04de"
+        ],
+        "special_tokens_map.json": [
+          732,
+          "ba5e3e474dd99473e6fd1bec11f3c34d406c6760"
+        ],
+        "tokenizer.json": [
+          2413691,
+          "92b07d6a81ef7bae574dc3e77baafca5376b2b12"
+        ],
+        "tokenizer_config.json": [
+          1293,
+          "5cd649b6cca565a308b7501ab9fc7e5553f615e3"
+        ],
+        "vocab.txt": [
+          1164495,
+          "de69b813d5cab89d11ca9659fe1b81e6b99447df"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "cls",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "8ce0cf757446ce9bb2d5f5a4ac8103c7a1049054",
+      "targets": {
+        "MIRACLReranking": [
+          "ceeffcace6e06a4f1e589dba7802d49a5e1a4ceabdd2c07e71be1639e25333a5",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "248ad74dac3f113a5077508d27a95e5f59211fe83846942d145904551055aeec",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "a97fa8df1945e47a8dcaae8a883c58e25a0e1cc0e906cfb02453e700b437461a",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.12.49",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "3961ee3dbc3b22f4b96f95dc7dc649bc04bce60fdee1d450bc9bf0908b20f2da",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.12.49",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    },
+    "thenlper/gte-small": {
+      "adapted_from": null,
+      "family": "gte",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+        ],
+        "config.json": [
+          583,
+          "bcc565b3b20a79e17f048e97717303f26ea833e5"
+        ],
+        "model.safetensors": [
+          66746168,
+          "9a1eb90bbac323ea08aa5629b624fe6ae75db121b904799c2266a1e2c2de22d2"
+        ],
+        "modules.json": [
+          385,
+          "db4787d654117aedec30099876bfa6431eb39827"
+        ],
+        "sentence_bert_config.json": [
+          57,
+          "4eca68d85ecd3034cf4174d8a4033a75344ea62d"
+        ],
+        "special_tokens_map.json": [
+          125,
+          "a8b3208c2884c4efb86e49300fdd3dc877220cdf"
+        ],
+        "tokenizer.json": [
+          711661,
+          "c17ed520ed8438736732a54957a69306b8822215"
+        ],
+        "tokenizer_config.json": [
+          394,
+          "42046bd361a033a24264dc41de1fe6cafd68072f"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "model_type": "bert",
+      "pooling": "mean",
+      "prior_encoder": false,
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "17e1f347d17fe144873b1201da91788898c639cd",
+      "targets": {
+        "MIRACLReranking": [
+          "5bc24debf3710393df1ea8b48d29431fc031502b4a81eec8b046e11c6251b6b2",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "c96634c917dbf096953f8973c08ab97afeb6ce80cb69a8c0631ac3af9f145f97",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "93cbf3a1c43e914ac520aa92c99110ebb061af93732a2b4c7b56777ec91d6a0c",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "d56b4c32fb99b7f3f453e4e6fc06856aa5609ca4b5c54b6ae759c4677af5ba1d",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "training_disclosure": []
+    }
+  },
+  "mteb_source": {
+    "version": "1.39.1",
+    "wheel_sha256": "43d5c2ea5d66c53fb94d7cf779a010c45958797747bf6ce21586870337e8b2fb"
+  },
+  "results_commit": "f19e32b2c0bd4db92c8ce19facdcd0ada9067530",
+  "results_repository": "embeddings-benchmark/results",
+  "runner_prompts": "Role prefixes describe the fixed operational recipe for this panel. Historical MTEB wrapper versions vary by task/model and are recorded per result. The encoder validations here use their own frozen task-independent sentences.",
+  "screened_exclusions": {
+    "DeepPavlov/distilrubert-small-cased-conversational": "bare checkpoint has no declared end-to-end pooling pipeline",
+    "DeepPavlov/rubert-base-cased": "bare checkpoint has no declared end-to-end pooling pipeline",
+    "DeepPavlov/rubert-base-cased-sentence": "bare checkpoint has no declared end-to-end pooling pipeline",
+    "Lajavaness/bilingual-embedding-small": "custom model or unsupported Transformer implementation",
+    "cointegrated/rubert-tiny": "bare checkpoint has no declared end-to-end pooling pipeline",
+    "infgrad/stella-base-en-v2": "bare checkpoint has no declared end-to-end pooling pipeline",
+    "sergeyzh/rubert-mini-frida": "task-dependent prompt defaults require separate reproduction"
+  },
+  "task_axes": {
+    "MIRACLReranking": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "MIRACLRetrievalHardNegatives.v2": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "RuBQReranking": [
+      "test",
+      "default",
+      "map_at_1000"
+    ],
+    "RuBQRetrieval": [
+      "test",
+      "default",
+      "ndcg_at_10"
+    ]
+  },
+  "version": "gw-russian-encoder-panel-1"
+}
