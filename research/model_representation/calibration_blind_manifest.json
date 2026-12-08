@@ -1,0 +1,348 @@
+{
+  "models": {
+    "Mihaiii/gte-micro-v4": {
+      "family": "gte",
+      "files": {
+        "1_Pooling/config.json": [
+          296,
+          "a97f8d140b6aee43dfac9fc4521b2842657c5608"
+        ],
+        "config.json": [
+          597,
+          "0494a9f0565a9577da1238016f727cfed4f6aed4"
+        ],
+        "config_sentence_transformers.json": [
+          171,
+          "34bdfc9e8daeba30d3adfc7fcafb691c06a96ffc"
+        ],
+        "model.safetensors": [
+          76664936,
+          "42f90b1885a8957f61f3ba4fd8844bbb90c44384cc59f421c4bf33066706afdd"
+        ],
+        "modules.json": [
+          229,
+          "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "f789d99277496b282d19020415c5ba9ca79ac875"
+        ],
+        "special_tokens_map.json": [
+          798,
+          "8249c5e2c9ae1710b353a603695c552d7c659e4c"
+        ],
+        "tokenizer.json": [
+          711649,
+          "3c0e6344ec45a9a6e5a621d6711baf109c2d9f87"
+        ],
+        "tokenizer_config.json": [
+          1536,
+          "8d7db632f432a3fdf7ff951da9320fc6b0660224"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "language": "compact GTE-series control",
+      "pooling": "mean",
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "78e1a4b348f8524c3ab2e3e3475788f5adb8c98f",
+      "targets": {
+        "MIRACLReranking": [
+          "76bc3b60857f824204d209350435ca5cadc7bf40fac8bef2f788044f22c3ac39",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "ed1bab39e3221a027041437b5d4a38cc20c39010ced8098b4b5f40ba0d5396df",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "0765440cc86068b2c2c46021bd7f49377f0734fa11783b8dc654842a146b0119",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "4989210de4bd92a0efa1770f2650c9e70a80ee0190fdaec3fc9f8aaed3c02c82",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "tokenizer": "published_fast",
+      "training_disclosure": []
+    },
+    "avsolatorio/GIST-small-Embedding-v0": {
+      "family": "bge-medembed",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "1da070f0993788c8851a652170ff013aa54dd519"
+        ],
+        "config.json": [
+          719,
+          "cff4a41431238dfa64d43a8266eddc90fd0f2ded"
+        ],
+        "config_sentence_transformers.json": [
+          124,
+          "dcb0c0d97d09b930d13600b1a773ddb27e441aab"
+        ],
+        "model.safetensors": [
+          133462128,
+          "efa751a822b7eb0a7db5d0167b6e38ffd6ad1978e71de205d7c0efedcc18bf2a"
+        ],
+        "modules.json": [
+          349,
+          "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+        ],
+        "sentence_bert_config.json": [
+          52,
+          "ea85692bff64b0d1917833c31ddbca8ab10f5455"
+        ],
+        "special_tokens_map.json": [
+          695,
+          "9bbecc17cabbcbd3112c14d6982b51403b264bfa"
+        ],
+        "tokenizer.json": [
+          711396,
+          "688882a79f44442ddc1f60d70334a7ff5df0fb47"
+        ],
+        "tokenizer_config.json": [
+          1242,
+          "75305659f7795d4549f0e23688b52fa20a32f925"
+        ],
+        "vocab.txt": [
+          231508,
+          "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+        ]
+      },
+      "language": "en",
+      "pooling": "cls",
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "d6c4190f9e01b9994dc7cac99cf2f2b85cfb57bc",
+      "targets": {
+        "MIRACLReranking": [
+          "bc80336eccdab02470527e97607364095c51aea927674fe27617e6be8fac38cd",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "8a01947f702900d05baa309dfe9d2ada8c02aab19ac580b7f9183bb19cb0347d",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "588d65cd226376cdb650e9f267b48ee8ac8ecbd035fc3383767d9df542081854",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.18.0",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "fd22fa0a39b71d898741103da09bfc759bc232c40c1dc714081b4c2b69164d5c",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.18.0",
+          "ndcg_at_10"
+        ]
+      },
+      "tokenizer": "published_fast",
+      "training_disclosure": []
+    },
+    "sentence-transformers/paraphrase-multilingual-mpnet-base-v2": {
+      "family": "minilm-e5-arctic",
+      "files": {
+        "1_Pooling/config.json": [
+          190,
+          "4e09f293dfe90bba49f87cfe7996271f07be2666"
+        ],
+        "config.json": [
+          723,
+          "5dc5669e71003d8acf24e69728e5a1dc36ed11fc"
+        ],
+        "config_sentence_transformers.json": [
+          122,
+          "b974b349cb2d419ada11181750a733ff82f291ad"
+        ],
+        "model.safetensors": [
+          1112201288,
+          "b5722100700c48b74c9c199c5f39ff9493c94d1497f719e791d4bc3861d7714a"
+        ],
+        "modules.json": [
+          229,
+          "f7640f94e81bb7f4f04daf1668850b38763a13d9"
+        ],
+        "sentence_bert_config.json": [
+          53,
+          "5fd10429389515d3e5cccdeda08cae5fea1ae82e"
+        ],
+        "sentencepiece.bpe.model": [
+          5069051,
+          "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+        ],
+        "special_tokens_map.json": [
+          239,
+          "2ea7ad0e45a9d1d1591782ba7e29a703d0758831"
+        ],
+        "tokenizer.json": [
+          9081518,
+          "4279db36dd166b0700071894530c745bb0a83131"
+        ],
+        "tokenizer_config.json": [
+          402,
+          "d90e60f188fd2edfbc6134837ee33d96d5514751"
+        ]
+      },
+      "language": "multilingual including ru",
+      "pooling": "mean",
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "79f2382ceacceacdf38563d7c5d16b9ff8d725d6",
+      "targets": {
+        "MIRACLReranking": [
+          "bc1d38023ad98d165d3a13ae12797b4dd20c4e97f07a1cba543a950f462c8f7f",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "80650943ffa7099885b3da1455b2d0d5bceda589269ee80c67ca6e018cbfe281",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "7505e8360aafc9a23a5f057afec4825ceac827d612dd174f7bb15b65d2b7632d",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.12.75",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "c88478fd5ca5556ac1b1704ceab3e268ff907fd4d09c859c6064bcc8509a56b1",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.12.75",
+          "ndcg_at_10"
+        ]
+      },
+      "tokenizer": "published_fast",
+      "training_disclosure": []
+    },
+    "sergeyzh/LaBSE-ru-turbo": {
+      "family": "labse-ru",
+      "files": {
+        "1_Pooling/config.json": [
+          196,
+          "246a21ab1c1b11daedca13c58fe03bcb5d20e644"
+        ],
+        "config.json": [
+          887,
+          "3d68227c4c5f65d846e38400dbe12cefc5c39f16"
+        ],
+        "model.safetensors": [
+          513402728,
+          "600d3b4cc3176f6010ddeff239dc8f0aac94f0eb63fb7d99d8f902c94d1fe597"
+        ],
+        "modules.json": [
+          368,
+          "c02d0ed3297a8a1a1c5e8ba6488447ede321dc51"
+        ],
+        "sentence_bert_config.json": [
+          56,
+          "986da3d0a2f6132d542794e7f8df026e232b608f"
+        ],
+        "special_tokens_map.json": [
+          732,
+          "ba5e3e474dd99473e6fd1bec11f3c34d406c6760"
+        ],
+        "tokenizer_config.json": [
+          1292,
+          "e91f2a5df3f78302629692c43916e5e6f25fa0f6"
+        ],
+        "vocab.txt": [
+          576497,
+          "36b3e8c1d93146c01f930e406cedae5b2438f9ec"
+        ]
+      },
+      "language": "ru",
+      "pooling": "cls",
+      "prompts": {
+        "passage": "",
+        "query": ""
+      },
+      "revision": "1940b046c6b5e125df11722b899130329d0a46da",
+      "targets": {
+        "MIRACLReranking": [
+          "9ee0f83cd0e37d41751b0229b3cda95ae45d3f4ff34de3257bd3cdc1031ad97c",
+          "6d1962c527217f8927fca80f890f14f36b2802af",
+          "1.18.0",
+          "NDCG@10(MIRACL)"
+        ],
+        "MIRACLRetrievalHardNegatives.v2": [
+          "02011ee2679323f3d1e5e540e6d32e9ef4f1e789a42e70042aaad296cebcc639",
+          "95c8db7d4a6e9c1d8a60601afd63d553ae20a2eb",
+          "1.39.1",
+          "ndcg_at_10"
+        ],
+        "RuBQReranking": [
+          "fde946f06e19e9a214c66425fdb695ed7ff291f3158946affea36781023d3dba",
+          "2e96b8f098fa4b0950fc58eacadeb31c0d0c7fa2",
+          "1.12.49",
+          "map"
+        ],
+        "RuBQRetrieval": [
+          "56b17b0f76a40d25f87efa3032a0dfe0b4c926264ba587dca81331faa6e90ab3",
+          "e19b6ffa60b3bc248e0b41f4cc37c26a55c2a67b",
+          "1.12.49",
+          "ndcg_at_10"
+        ]
+      },
+      "tokenizer": "fast-from-cased-wordpiece",
+      "training_disclosure": []
+    }
+  },
+  "results_commit": "f19e32b2c0bd4db92c8ce19facdcd0ada9067530",
+  "results_repository": "embeddings-benchmark/results",
+  "rule": "Register candidates by checkpoint/snapshot availability, language mix, family, budget and supported encoder format. Exact historical dataset revisions and four published task receipts required. No new numeric scores or ranks used in selection or feature calculation. Public historical reference tables preexisted the study.",
+  "screened_exclusions": {
+    "ai-forever/ru-en-RoSBERTa": "RuBQReranking.json missing at exact checkpoint revision 89fb1651989adbb1cfcfdedafd7d102951ad0555 in the frozen results repository (HTTP 404).",
+    "deepvk/USER-base": "DeBERTa unsupported by this graph extractor.",
+    "deepvk/USER2-small": "ModernBERT unsupported by this graph extractor.",
+    "sergeyzh/BERTA": "MIRACL hard-negative dataset receipt differs from the audited historical corpus revision."
+  },
+  "task_axes": {
+    "MIRACLReranking": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "MIRACLRetrievalHardNegatives.v2": [
+      "dev",
+      "ru",
+      "ndcg_at_10"
+    ],
+    "RuBQReranking": [
+      "test",
+      "default",
+      "map_at_1000"
+    ],
+    "RuBQRetrieval": [
+      "test",
+      "default",
+      "ndcg_at_10"
+    ]
+  },
+  "version": "calibration-transfer-1"
+}
